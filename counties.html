@@ -64,6 +64,34 @@
   .cl-zhead { justify-content: center; }
   .cl-zhead h2 { margin: 0; font-size: 1.3rem; text-align: center; flex: 1 1 auto; padding: 0 6.5rem; }
   .cl-zhead [data-z="close"] { position: absolute; right: clamp(10px, 2vw, 24px); top: 50%; transform: translateY(-50%); margin: 0; padding: 0.3rem 0.8rem; font-size: 0.8rem; line-height: 1.2; }
+
+  /* Advanced filters */
+  .cl-adv { margin: 0.2rem 0 0.9rem; border: 1px solid rgba(128,128,120,.35); border-radius: 12px; background: rgba(128,128,120,.07); }
+  .cl-adv > summary { cursor: pointer; padding: 0.6rem 1rem; font-weight: 700; user-select: none; list-style: none; display: flex; align-items: center; gap: 0.6rem; }
+  .cl-adv > summary::-webkit-details-marker { display: none; }
+  .cl-adv > summary::before { content: "\25B8"; display: inline-block; transition: transform .15s; }
+  .cl-adv[open] > summary::before { transform: rotate(90deg); }
+  .cl-adv-badge { font-size: .75rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--county-highlight-outline, #0f3f8f); color: #fff; }
+  .cl-adv-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.9rem 1.4rem; padding: 0.2rem 1rem 1rem; }
+  .cl-adv-field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+  .cl-adv-label { font-size: .82rem; font-weight: 700; opacity: .8; }
+  .cl-adv input[type="text"], .cl-adv select, .cl-adv-states > summary {
+    font: inherit; color: inherit; background: transparent; box-sizing: border-box; width: 100%;
+    border: 1px solid rgba(128,128,120,.5); border-radius: 8px; padding: 0.4rem 0.6rem; }
+  .cl-adv select option { color: #1a1a1a; background: #fff; }
+  .cl-adv input.cl-bad { border-color: #b3261e; }
+  .cl-adv-pair { display: flex; align-items: center; gap: 0.5rem; }
+  .cl-adv-pair span { opacity: .6; font-size: .85rem; }
+  .cl-adv-states { position: relative; }
+  .cl-adv-states > summary { cursor: pointer; list-style: none; user-select: none; }
+  .cl-adv-states > summary::-webkit-details-marker { display: none; }
+  .cl-adv-statepanel { position: absolute; z-index: 6; top: calc(100% + 4px); left: 0; width: min(430px, 88vw); max-height: 320px; overflow: auto; padding: 0.6rem; border-radius: 10px;
+    background: #fdeca6; color: #1c1c1a; border: 1px solid rgba(128,128,120,.5); box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+  body.dark-mode .cl-adv-statepanel { background: #242420; color: #fdeca6; }
+  .cl-adv-statelist { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.15rem 0.8rem; margin-top: 0.5rem; }
+  .cl-adv-statelist label { display: flex; align-items: center; gap: 0.4rem; font-size: .9rem; cursor: pointer; }
+  .cl-adv-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; }
+  .cl-adv-hint { font-size: .85rem; opacity: .65; }
   .cl-zmsg { position: fixed; inset: 0; z-index: 1001; display: grid; place-items: center; color: #fff; pointer-events: none; }
 </style>
 </head>
@@ -83,6 +111,23 @@
     <label class="county-list-option"><input type="checkbox" id="all-counties-include-state" checked> Include state names in search</label>
     <span id="all-counties-count" class="county-list-count">Loading…</span>
   </div>
+  <details class="cl-adv" id="cl-adv">
+    <summary>Advanced filters <span class="cl-adv-badge" id="cl-adv-badge" hidden></span></summary>
+    <div class="cl-adv-body">
+    <div class="cl-adv-field"><span class="cl-adv-label">State</span>
+      <details class="cl-adv-states" id="cl-adv-states"><summary id="cl-adv-states-sum">All states</summary>
+        <div class="cl-adv-statepanel"><button type="button" class="btn-secondary" id="cl-adv-states-clear">Clear (all states)</button><div class="cl-adv-statelist" id="cl-adv-statelist"></div></div>
+      </details></div>
+    <div class="cl-adv-field"><label class="cl-adv-label" for="cl-f-type">Type</label><select id="cl-f-type"></select></div>
+    <div class="cl-adv-field"><label class="cl-adv-label" for="cl-f-where">Where in the state</label><select id="cl-f-where"></select></div>
+    <div class="cl-adv-field"><span class="cl-adv-label">Population</span><span class="cl-adv-pair"><input type="text" inputmode="decimal" id="cl-f-pop-min" placeholder="at least" autocomplete="off" aria-label="Population, minimum"><span>to</span><input type="text" inputmode="decimal" id="cl-f-pop-max" placeholder="at most" autocomplete="off" aria-label="Population, maximum"></span></div>
+    <div class="cl-adv-field"><span class="cl-adv-label">Land area (sq mi)</span><span class="cl-adv-pair"><input type="text" inputmode="decimal" id="cl-f-land-min" placeholder="at least" autocomplete="off" aria-label="Land area (sq mi), minimum"><span>to</span><input type="text" inputmode="decimal" id="cl-f-land-max" placeholder="at most" autocomplete="off" aria-label="Land area (sq mi), maximum"></span></div>
+    <div class="cl-adv-field"><span class="cl-adv-label">Total area (sq mi)</span><span class="cl-adv-pair"><input type="text" inputmode="decimal" id="cl-f-total-min" placeholder="at least" autocomplete="off" aria-label="Total area (sq mi), minimum"><span>to</span><input type="text" inputmode="decimal" id="cl-f-total-max" placeholder="at most" autocomplete="off" aria-label="Total area (sq mi), maximum"></span></div>
+    <div class="cl-adv-field"><span class="cl-adv-label">Density (people per sq mi of land)</span><span class="cl-adv-pair"><input type="text" inputmode="decimal" id="cl-f-dens-min" placeholder="at least" autocomplete="off" aria-label="Density (people per sq mi of land), minimum"><span>to</span><input type="text" inputmode="decimal" id="cl-f-dens-max" placeholder="at most" autocomplete="off" aria-label="Density (people per sq mi of land), maximum"></span></div>
+    <div class="cl-adv-actions"><button type="button" class="btn-secondary" id="cl-adv-reset">Reset filters</button>
+      <span class="cl-adv-hint">Leave a box blank for no limit. You can type 50,000, 50k or 2.5m. Rows with no data for a column you filter on are hidden.</span></div>
+    </div>
+  </details>
   <div class="cl-wrap">
     <table class="cl-table">
       <thead><tr>
@@ -402,10 +447,99 @@
     var r = typeof x === "number" ? x - y : String(x).localeCompare(String(y), undefined, { sensitivity: "base", numeric: true });
     return (r || a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || a.state.localeCompare(b.state)) * (r ? dir : 1);
   }
+  /* ---------- advanced filters ---------- */
+  var FIELDS = { pop: "pop", land: "area", total: "total", dens: "dens" };      // input id part -> row field
+  var WHERE_ORDER = ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest", "Central", "Whole state"];
+  var F = { states: new Set(), type: "", where: "", lo: {}, hi: {} };
+  var advEl = document.getElementById("cl-adv"), advBadge = document.getElementById("cl-adv-badge");
+  var stateList = document.getElementById("cl-adv-statelist"), stateSum = document.getElementById("cl-adv-states-sum");
+  var typeSel = document.getElementById("cl-f-type"), whereSel = document.getElementById("cl-f-where");
+  function parseNum(s) {                                    // "", "50,000", "50k", "2.5m" -> number | null (blank) | NaN (not a number)
+    s = String(s).trim().toLowerCase().replace(/[,\s_]/g, ""); if (!s) return null;
+    var m = /^(\d*\.?\d+)([km]?)$/.exec(s); if (!m) return NaN;
+    return parseFloat(m[1]) * (m[2] === "k" ? 1e3 : m[2] === "m" ? 1e6 : 1);
+  }
+  function valueOf(r, f) {
+    if (f === "dens") return r.pop != null && r.area > 0 ? r.pop / r.area : null;
+    return r[f];
+  }
+  function passes(r) {
+    if (F.states.size && !F.states.has(r.key)) return false;
+    if (F.type === "isc1" && !r.isc) return false;
+    if (F.type === "isc0" && r.isc) return false;
+    if (F.type.indexOf("d:") === 0 && r.desig !== F.type.slice(2)) return false;
+    if (F.where && r.where !== F.where) return false;
+    for (var id in FIELDS) {
+      var lo = F.lo[id], hi = F.hi[id]; if (lo == null && hi == null) continue;
+      var v = valueOf(r, FIELDS[id]);
+      if (v == null || (lo != null && v < lo) || (hi != null && v > hi)) return false;
+    }
+    return true;
+  }
+  function activeCount() {
+    var n = (F.states.size ? 1 : 0) + (F.type ? 1 : 0) + (F.where ? 1 : 0);
+    for (var id in FIELDS) if (F.lo[id] != null || F.hi[id] != null) n++;
+    return n;
+  }
+  function readFilters() {
+    F.type = typeSel.value; F.where = whereSel.value;
+    F.states = new Set(Array.prototype.map.call(stateList.querySelectorAll("input:checked"), function (c) { return c.value; }));
+    for (var id in FIELDS) ["min", "max"].forEach(function (w) {
+      var el = document.getElementById("cl-f-" + id + "-" + w), v = parseNum(el.value);
+      el.classList.toggle("cl-bad", v !== v);                // NaN: flag the box and ignore it
+      (w === "min" ? F.lo : F.hi)[id] = v !== v ? null : v;
+    });
+    var names = []; F.states.forEach(function (k) { if (states[k]) names.push(states[k].name); }); names.sort();
+    stateSum.textContent = !names.length ? "All states" : names.length <= 2 ? names.join(", ") : names.length + " states";
+    var n = activeCount(); advBadge.hidden = !n; advBadge.textContent = n;
+  }
+  function buildFilterControls() {
+    Object.keys(states).sort(function (a, b) { return states[a].name.localeCompare(states[b].name); }).forEach(function (k) {
+      var l = document.createElement("label"), c = document.createElement("input"); c.type = "checkbox"; c.value = k;
+      l.appendChild(c); l.appendChild(document.createTextNode(" " + states[k].name)); stateList.appendChild(l);
+    });
+    var desigs = {}, wheres = {}; rows.forEach(function (r) { desigs[r.desig] = 1; if (r.where) wheres[r.where] = 1; });
+    typeSel.innerHTML = ""; [["", "Everything"], ["isc1", "Actual counties only"], ["isc0", "Everything except counties"]].concat(
+      Object.keys(desigs).filter(function (d) { return d !== "County"; }).sort().map(function (d) { return ["d:" + d, d + " only"]; })).forEach(function (o) { typeSel.add(new Option(o[1], o[0])); });
+    whereSel.innerHTML = ""; whereSel.add(new Option("Anywhere", ""));
+    Object.keys(wheres).sort(function (a, b) { var i = WHERE_ORDER.indexOf(a), j = WHERE_ORDER.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.localeCompare(b); })
+      .forEach(function (w) { whereSel.add(new Option(w, w)); });
+  }
+  function filterParams(u) {                                // writes the active filters into the address, so a filtered list can be shared
+    if (F.states.size) u.set("states", Array.from(F.states).join(","));
+    if (F.type) u.set("type", F.type); if (F.where) u.set("where", F.where);
+    for (var id in FIELDS) ["min", "max"].forEach(function (w) { var v = document.getElementById("cl-f-" + id + "-" + w).value.trim(); if (v) u.set(id + "_" + w, v); });
+  }
+  function loadFilterParams() {
+    try {
+      var p = new URLSearchParams(location.search), any = false;
+      (p.get("states") || "").split(",").forEach(function (k) { var c = k && stateList.querySelector('input[value="' + k + '"]'); if (c) { c.checked = true; any = true; } });
+      if (p.get("type") && Array.prototype.some.call(typeSel.options, function (o) { return o.value === p.get("type"); })) { typeSel.value = p.get("type"); any = true; }
+      if (p.get("where") && Array.prototype.some.call(whereSel.options, function (o) { return o.value === p.get("where"); })) { whereSel.value = p.get("where"); any = true; }
+      for (var id in FIELDS) ["min", "max"].forEach(function (w) { var v = p.get(id + "_" + w); if (v) { document.getElementById("cl-f-" + id + "-" + w).value = v; any = true; } });
+      if (any) advEl.open = true;
+    } catch (e) {}
+  }
+  function resetFilters() {
+    typeSel.value = ""; whereSel.value = "";
+    stateList.querySelectorAll("input").forEach(function (c) { c.checked = false; });
+    for (var id in FIELDS) ["min", "max"].forEach(function (w) { var el = document.getElementById("cl-f-" + id + "-" + w); el.value = ""; el.classList.remove("cl-bad"); });
+    readFilters(); render();
+  }
+  buildFilterControls(); loadFilterParams(); readFilters();
+  var filterTimer = null;
+  function filtersChanged(now) { clearTimeout(filterTimer); filterTimer = setTimeout(function () { readFilters(); render(); }, now ? 0 : 140); }
+  advEl.addEventListener("input", function (e) { filtersChanged(e.target.type !== "text"); });
+  advEl.addEventListener("change", function () { filtersChanged(true); });
+  document.getElementById("cl-adv-reset").addEventListener("click", resetFilters);
+  document.getElementById("cl-adv-states-clear").addEventListener("click", function () { stateList.querySelectorAll("input").forEach(function (c) { c.checked = false; }); filtersChanged(true); });
+  document.addEventListener("click", function (e) { var d = document.getElementById("cl-adv-states"); if (d.open && !d.contains(e.target)) d.open = false; });
+
   function render() {
     var q = search.value.trim().toLowerCase(), withState = includeState.checked;
-    var shown = (q ? rows.filter(function (r) { return (withState ? r.name + " " + r.state : r.name).toLowerCase().indexOf(q) >= 0; }) : rows.slice()).sort(cmp);
-    countEl.textContent = q ? shown.length + " of " + rows.length : rows.length + " total";
+    var shown = rows.filter(function (r) { return (!q || (withState ? r.name + " " + r.state : r.name).toLowerCase().indexOf(q) >= 0) && passes(r); }).sort(cmp);
+    countEl.textContent = (q || activeCount()) ? shown.length.toLocaleString("en-US") + " of " + rows.length.toLocaleString("en-US") : rows.length.toLocaleString("en-US") + " total";
+    emptyEl.textContent = activeCount() ? "No counties match your search and filters." : "No counties match your search.";
     var frag = document.createDocumentFragment();
     shown.forEach(function (r) {
       var tr = document.createElement("tr");
@@ -434,6 +568,7 @@
     try {
       var u = new URLSearchParams(); if (search.value.trim()) u.set("q", search.value.trim());
       if (sortKey !== "name" || dir !== 1) { u.set("sort", sortKey); u.set("dir", dir === 1 ? "asc" : "desc"); }
+      filterParams(u);
       history.replaceState(null, "", u.toString() ? "?" + u : location.pathname);
     } catch (e) {}
   }

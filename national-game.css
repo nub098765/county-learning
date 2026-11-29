@@ -1,0 +1,38 @@
+/* national-game.css: styles for the national "true positions" layout (link it after style.css) */
+
+/* one wide box instead of the grid of state boxes */
+/* the app container is "fit-content" while a game is on, so the wrapper needs an explicit width: as wide as the screen
+   allows, but no taller than about one screen (--nat-aspect = width / height of the cropped map, set by national-game.js) */
+.map-wrapper.has-national {
+  width: min(1100px, calc(96vw - 5rem), max(560px, calc((100vh - 15rem) * var(--nat-aspect, 1.6))));
+  max-width: none; grid-template-columns: 1fr;
+}
+.map-box.national-box { grid-column: 1 / -1; aspect-ratio: var(--nat-aspect, 1.6); padding: 0.5rem; }
+
+/* "Scale states by size" turns .map-box into display:contents and lays the maps out with flexbox; keep the national box a normal box */
+body.scale-states-by-size .map-wrapper.has-national { display: grid; max-width: none; }
+
+/* a single state played on the national map ("Always"): undo the one-map size caps */
+.app-container.solo-map .map-wrapper.has-national { width: min(1100px, calc(96vw - 5rem), max(560px, calc((100vh - 15rem) * var(--nat-aspect, 1.6)))) !important; max-width: none !important; }
+.app-container.solo-map .state-map.nat-svg { max-width: 100% !important; max-height: none !important; }
+body.scale-states-by-size .map-box.national-box { display: flex; }
+body.scale-states-by-size .national-box .map-magnify-btn { display: flex; }
+body.scale-states-by-size .state-map.nat-svg { --w: 100%; flex: 1 1 auto; width: 100%; height: 100%; padding: 0; align-self: stretch; }
+
+/* the county shapes have holes (lakes, bays): they need even-odd filling whatever the file says */
+.state-map.nat-svg .county { fill-rule: evenodd; stroke-width: 0.8px; }
+
+/* states that are not part of the game: grey, quiet, not clickable (the game sets pointer-events inline, hence !important) */
+.state-map.nat-svg .county.nat-off { pointer-events: none !important; cursor: default; }
+.state-map.nat-svg .county.nat-off,
+.state-map.nat-svg .county.nat-off:is(.correct, .found, .wrong, .given-up-missed, .correct-recovered, .just-found, .flash-correct, .typing-highlight) {
+  fill: #dcd8cb !important; stroke: #c9c4b4; animation: none;
+}
+body.dark-mode .state-map.nat-svg .county.nat-off,
+body.dark-mode .state-map.nat-svg .county.nat-off:is(.correct, .found, .wrong, .given-up-missed, .correct-recovered, .just-found, .flash-correct, .typing-highlight) {
+  fill: #2b2b27 !important; stroke: #3d3d36;
+}
+
+/* a state with every county found (the per-state boxes get a green frame instead) */
+.state-map.nat-svg .county.nat-done { stroke: #2e9b4f; stroke-width: 1.6px; }
+body.dark-mode .state-map.nat-svg .county.nat-done { stroke: #5fcf5f; }

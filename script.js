@@ -815,6 +815,26 @@ function withCalloutRoom(key, viewBox) {
     }
   });
 })();
+const NAT = (typeof window.createNationalGame === "function" ? window.createNationalGame : () => null)({
+  stateData,
+  dir: "maps/",
+  threshold: 10,
+  detailZoom: 5,
+  getZoom: () => (zoomedMap && zoomedMap.id === "svg-usa" ? zoomLevel : 1),
+  getMode: () => gameSettings.nationalLayout,
+  cacheBust: () => MAP_CACHE_BUST,
+  bind: el => bindCountyInteractivity(el),
+  refreshCountyPaths: () => { countyPaths = document.querySelectorAll(".state-map .county"); },
+  setLoading: on => {
+    mapsLoadingCount += on ? 1 : -1;
+    document.body.classList.toggle("maps-loading", mapsLoadingCount > 0);
+  },
+  onChange: () => queueSvgRefresh()
+}) || {
+  mount() {}, place() {}, update: () => false, ensure: () => Promise.resolve(), afterShow() {},
+  markDone() {}, clearDone() {}, on: () => false, owns: () => false, svgFor: () => null, perStateKeys: k => k
+};
+NAT.mount(document.querySelector(".map-wrapper"));
 (function addMapStateLabels() {
   document.querySelectorAll(".map-box[data-state]").forEach(box => {
     const st = stateData[box.dataset.state];
@@ -856,6 +876,7 @@ let finalTime = 0;
 let pausedByTab = false;
 let missedCounties = new Set();
 const flashForfeited = new Set();
+const flashRunMistakes = new Map();
 let struggledCounties = new Set();
 let stateMistakes = new Set();
 let stateCompletionTimes = new Map();
@@ -1355,6 +1376,7 @@ const DEFAULT_SETTINGS = {
   scaleStatesBySize: false,
   useDividersForFewStates: true,
   statesPerRow: 2,
+  nationalLayout: "auto",
   requireDiacritics: false,
   acceptStAbbrev: true,
   showStateInPrompt: true,
@@ -1369,6 +1391,7 @@ const DEFAULT_SETTINGS = {
   reviewArrowsOn: true,
   reviewLabelsOn: true,
   reviewLabelScale: 1,
+  reviewLabelsFollowZoom: true,
   restartHotkey: "",
   restartHotkeyByMode: {}
 };
@@ -1414,6 +1437,8 @@ const SETTING_CONTROLS = [
   { id: "toggle-scale-states-by-size", key: "scaleStatesBySize", ...asCheckbox, after: () => updateMapLayoutMode() },
   { id: "toggle-dividers-for-few-states", key: "useDividersForFewStates", ...asCheckbox, after: () => updateMapLayoutMode() },
   { id: "select-states-per-row", key: "statesPerRow", ...asSelect, after: () => updateMapGridColumns() },
+  { id: "select-national-layout", key: "nationalLayout", read: el => el.value, write: (el, v) => { el.value = v; },
+    after: () => { if (!isGameActive && activeStateKeys.length) switchVisibleSvgMap(); } },
   { id: "toggle-require-diacritics", key: "requireDiacritics", ...asCheckbox, after: () => {
       syncStAbbrevSettingUI(); refreshSpecialCharsBar();
   } },
@@ -1422,7 +1447,7 @@ const SETTING_CONTROLS = [
   { id: "toggle-reveal-answer", key: "revealAnswerAfterMistakes", ...asCheckbox },
   { id: "select-learn-count", key: "learnCount", ...asSelect, after: () => {
       const r = document.getElementById("home-learn-count"), o = document.getElementById("home-learn-count-out");
-      if (r) r.value = gameSettings.learnCount; if (o) o.textContent = gameSettings.learnCount;
+      if (r) r.value = gameSettings.learnCount; if (o) o.value = gameSettings.learnCount;
   } },
   { id: "toggle-hover-names", key: "showHoverNames", ...asCheckbox },
   { id: "toggle-auto-scroll", key: "autoScrollToState", ...asCheckbox },
@@ -1437,6 +1462,7 @@ if (gameSettings.revealAnswerAfterMistakes === undefined) gameSettings.revealAns
 if (gameSettings.scaleStatesBySize === undefined) gameSettings.scaleStatesBySize = false;
 if (gameSettings.useDividersForFewStates === undefined) gameSettings.useDividersForFewStates = true;
 if (gameSettings.statesPerRow === undefined) gameSettings.statesPerRow = 2;
+if (!["auto", "on", "off"].includes(gameSettings.nationalLayout)) gameSettings.nationalLayout = "auto";
 if (gameSettings.requireDiacritics === undefined) gameSettings.requireDiacritics = false;
 if (gameSettings.acceptStAbbrev === undefined) gameSettings.acceptStAbbrev = true;
 if (!Number.isInteger(gameSettings.bestKnownCount) || gameSettings.bestKnownCount < 1) gameSettings.bestKnownCount = 5;
@@ -1605,7 +1631,7 @@ const hoverTooltip = document.getElementById("county-hover-tooltip");
 let countyPaths = document.querySelectorAll(".county");
 const svgMaps = document.querySelectorAll(".state-map");
 const STATE_MAP_DIR = "maps/";
-const MAP_VERSION = "2026-11-23a";
+const MAP_VERSION = "2026-11-28b";
 const MAP_CACHE_BUST = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:")
   ? String(Date.now()) : MAP_VERSION;
 const stateMapLoads = {};
@@ -1704,6 +1730,14 @@ function prefetchStateMaps(keys) {
     if (!stateData[key] || stateMapLoaded(key)) return;
     loadStateMap(key).then(queueSvgRefresh).catch(() => {  });
   });
+}
+function stateSvg(key) {
+  return NAT.svgFor(key) || document.getElementById(stateData[key]?.svgId);
+}
+async function ensureGameMaps(keys) {
+  NAT.update(keys);
+  await NAT.ensure();
+  return ensureStateMaps(NAT.perStateKeys(keys));
 }
 const zoomBackdrop = document.createElement("div");
 zoomBackdrop.className = "zoom-backdrop";
@@ -1872,15 +1906,15 @@ const reviewLabelScale = () => {
   const v = Number(gameSettings.reviewLabelScale);
   return Number.isFinite(v) && v > 0 ? Math.min(REVIEW_LABEL_MAX, Math.max(REVIEW_LABEL_MIN, v)) : 1;
 };
-function styleReviewTip(tip) {
+function styleReviewTip(tip, zk) {
   if (!tip._base) {                                  // read the label's normal size from its own CSS, once
     tip.style.fontSize = ""; tip.style.padding = ""; tip.style.lineHeight = "";
     const cs = getComputedStyle(tip);
     tip._base = { fs: parseFloat(cs.fontSize) || 14, lh: parseFloat(cs.lineHeight),
       pad: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map(v => parseFloat(v) || 0) };
   }
-  const k = reviewLabelScale(), b = tip._base;
-  tip.style.fontSize = (b.fs * k) + "px";
+  const b = tip._base, fs = Math.max(6, b.fs * reviewLabelScale() * (zk || 1)), k = fs / b.fs;      // never smaller than 6px
+  tip.style.fontSize = fs + "px";
   tip.style.padding = b.pad.map(v => (v * k) + "px").join(" ");
   if (Number.isFinite(b.lh)) tip.style.lineHeight = (b.lh * k) + "px";     // only when the CSS gave a fixed line height
 }
@@ -1894,8 +1928,30 @@ function setReviewLabelScale(k) {
   gameSettings.reviewLabelScale = Math.min(REVIEW_LABEL_MAX, Math.max(REVIEW_LABEL_MIN, k));
   saveSettings();
   syncReviewSizeInputs();
-  reviewPinned.forEach(p => { styleReviewTip(p.tip); recenterReviewPin(p); });
+  reviewPinned.forEach(p => { styleReviewTip(p.tip, p.zk || 1); recenterReviewPin(p); });
   if (typeof reviewReposition === "function") reviewReposition();
+}
+// "Scale with zoom": a pinned label keeps its size relative to the state (it grows when you zoom in, shrinks when you zoom out),
+// measured from the map's screen scale when the label was pinned. Off = the old behaviour (fixed size on screen, only the slider changes it).
+const REVIEW_FOLLOW_MIN = 0.25, REVIEW_FOLLOW_MAX = 4;
+const reviewFollowsZoom = () => gameSettings.reviewLabelsFollowZoom !== false;
+const reviewFollowInputs = [];
+function setReviewFollowZoom(on) {
+  gameSettings.reviewLabelsFollowZoom = !!on; saveSettings();
+  reviewPinned.forEach(p => {                       // start (or stop) following from the size each label has right now
+    const m = p.svg && p.svg.isConnected ? p.svg.getScreenCTM() : null;
+    if (m) p.refSc = Math.hypot(m.a, m.b) || p.refSc;
+    p.zk = 1; styleReviewTip(p.tip, 1); recenterReviewPin(p);
+  });
+  syncReviewSizeInputs();
+  if (typeof reviewReposition === "function") reviewReposition();
+}
+function wireReviewFollowInput(input) {
+  if (!input) return;
+  input.checked = reviewFollowsZoom();
+  input.addEventListener("change", () => setReviewFollowZoom(input.checked));
+  input.addEventListener("pointerdown", e => e.stopPropagation());
+  reviewFollowInputs.push(input);
 }
 const reviewSizeInputs = [];
 function wireReviewSizeInput(input) {
@@ -1906,14 +1962,19 @@ function wireReviewSizeInput(input) {
   reviewSizeInputs.push(input);
   input.value = String(Math.round(reviewLabelScale() * 100));
 }
-function syncReviewSizeInputs() { reviewSizeInputs.forEach(i => { i.value = String(Math.round(reviewLabelScale() * 100)); }); }
+function syncReviewSizeInputs() {
+  reviewSizeInputs.forEach(i => { i.value = String(Math.round(reviewLabelScale() * 100)); });
+  reviewFollowInputs.forEach(i => { i.checked = reviewFollowsZoom(); });
+}
 wireReviewSizeInput(document.getElementById("review-label-size"));
-const zoomSizeWrap = document.createElement("label");
+wireReviewFollowInput(document.getElementById("review-follow-zoom"));
+const zoomSizeWrap = document.createElement("div");
 zoomSizeWrap.className = "review-size zoom-size-top";
 zoomSizeWrap.hidden = true;
 zoomSizeWrap.title = "Make the pinned labels smaller or bigger";
-zoomSizeWrap.innerHTML = '<span>Label size</span><input type="range" aria-label="Label size">';
-wireReviewSizeInput(zoomSizeWrap.querySelector("input"));
+zoomSizeWrap.innerHTML = '<span>Label size</span><input type="range" aria-label="Label size"><label class="review-follow"><input type="checkbox" aria-label="Scale labels with zoom"><span>Scale with zoom</span></label>';
+wireReviewSizeInput(zoomSizeWrap.querySelector('input[type="range"]'));
+wireReviewFollowInput(zoomSizeWrap.querySelector('input[type="checkbox"]'));
 function placeZoomSizeSlider() {
   if (!zoomedMap || !reviewMode) { zoomSizeWrap.hidden = true; return; }
   zoomSizeWrap.hidden = false;
@@ -2077,7 +2138,7 @@ svgMaps.forEach(svg => {
     listBtn.setAttribute("aria-label", "Show the county list for this state");
     listBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      toggleCountyListFor(Object.keys(stateData).find(k => stateData[k].svgId === svg.id));
+      toggleCountyListFor(Object.keys(stateData).find(k => stateData[k].svgId === svg.id) || activeStateKeys[0]);
     });
     magnifyBox.appendChild(listBtn);
   }
@@ -2599,7 +2660,7 @@ setTimeout(() => {
 (function initStudy() {
   const $ = id => document.getElementById(id);
   const KEY = "studyLearned";
-  const batchSize = () => Math.min(8, Math.max(4, parseInt(gameSettings.learnCount, 10) || 5));
+  const batchSize = () => Math.max(3, parseInt(gameSettings.learnCount, 10) || 5);
   const selected = new Set();
   let counties = [], start = 0, batch = [], quizSet = [], typeSet = [], pinSet = [], deSet = [], i = 0, phase = "learn", score = 0, typeScore = 0, pinScore = 0, deScore = 0, answered = false;
   const unit = plural => counties.some(c => usesCountyEquivalents(c.stateKey))
@@ -3944,6 +4005,7 @@ function applyMapDomOrder() {
     const box = svg?.closest(".map-box") || svg;
     if (box) wrapper.appendChild(box);
   });
+  NAT.place(wrapper);
 }
 function shouldUseDividerLayout() {
   if (gameSettings.scaleStatesBySize) return true;
@@ -4013,7 +4075,8 @@ function setupStateCallouts(key, targetSvg) {
   } finally { if (undo) undo(); }
 }
 function switchVisibleSvgMap() {
-  prefetchStateMaps(activeStateKeys);
+  NAT.update(activeStateKeys);
+  prefetchStateMaps(NAT.perStateKeys(activeStateKeys));
   exitMapZoom();
   updateMapLayoutMode();
   updateMapGridColumns();
@@ -4028,16 +4091,17 @@ function switchVisibleSvgMap() {
   });
   const visibleMaps = [];
   activeStateKeys.forEach(key => {
-    const targetSvg = document.getElementById(stateData[key]?.svgId);
+    const targetSvg = stateSvg(key);
     if (targetSvg) {
       targetSvg.style.display = "block";
       targetSvg.classList.remove("hidden");
       const box = targetSvg.closest(".map-box");
       if (box) box.classList.remove("hidden");
       visibleMaps.push(targetSvg);
-      setupStateCallouts(key, targetSvg);
+      if (!NAT.owns(targetSvg)) setupStateCallouts(key, targetSvg);
     }
   });
+  NAT.afterShow(activeStateKeys);
   const domOrderedVisibleMaps = Array.from(currentSvgMaps).filter(map => visibleMaps.includes(map));
   updateMapDividers();
 }
@@ -4193,12 +4257,16 @@ function closeLocator() {
   if (locatorModal) locatorModal.classList.add("hidden");
   if (locatorHolder) locatorHolder.innerHTML = "";
 }
-function openLocator(countyId) {
+function openLocator(countyId, retried) {
   if (!locatorModal || !locatorHolder) return;
   const county = findCountyById(countyId);
   if (!county) return;
   const sourceSvg = document.getElementById(stateData[county.stateKey]?.svgId);
   if (!sourceSvg) return;
+  if (!retried && !sourceSvg.querySelector(".county")) {
+    ensureStateMaps([county.stateKey]).then(() => openLocator(countyId, true)).catch(() => {});
+    return;
+  }
   const stateName = stateData[county.stateKey]?.name || county.stateKey;
   if (locatorSubtitle) locatorSubtitle.textContent = `${getPlainName(county)} — ${stateName}`;
   const svg = sourceSvg.cloneNode(true);
@@ -4411,7 +4479,7 @@ if (btnStartGame) {
     }
     gameIsPartial = selectedCounties.length < allActiveCounties.length;
     if (selectedCounties.length === 0) return;
-    try { await ensureStateMaps(activeStateKeys); }
+    try { await ensureGameMaps(activeStateKeys); }
     catch (err) { alert("Couldn't load the map data. Make sure the maps folder is next to index.html, then try again."); return; }
     showScreen("screen-game");
     switchVisibleSvgMap();
@@ -4705,6 +4773,11 @@ function reviewReposition() {
     const ax = m.a * p.ax + m.c * p.ay + m.e, ay = m.b * p.ax + m.d * p.ay + m.f;
     p.tip.style.visibility = "";
     const sc = Math.hypot(m.a, m.b) || 1;
+    if (reviewFollowsZoom()) {                                    // size relative to the state: follow the map's screen scale
+      if (!p.refSc) p.refSc = sc;
+      const zk = Math.min(REVIEW_FOLLOW_MAX, Math.max(REVIEW_FOLLOW_MIN, sc / p.refSc));
+      if (Math.abs(zk - (p.zk || 1)) > 0.004) { p.zk = zk; styleReviewTip(p.tip, zk); recenterReviewPin(p); }
+    } else if (p.zk && p.zk !== 1) { p.zk = 1; styleReviewTip(p.tip, 1); recenterReviewPin(p); }
     p.tip.style.left = (ax + p.ux * sc + (p.cx || 0)) + "px";      // p.cx / p.cy: fixed pixel nudge that centres a click-snapped label on its anchor
     p.tip.style.top = (ay + p.uy * sc + (p.cy || 0)) + "px";
     const r = p.tip.getBoundingClientRect();
@@ -4765,7 +4838,7 @@ function reviewTap(pathEl) {
     cx = -(r0.left + r0.width / 2); cy = -(r0.top + r0.height / 2);
     ux = 0; uy = 0;
   }
-  const pin = { tip, glow, svg, ax: a.x, ay: a.y, ux, uy, cx, cy, snap: atCursor, line: null };
+  const pin = { tip, glow, svg, ax: a.x, ay: a.y, ux, uy, cx, cy, snap: atCursor, line: null, refSc: sc0, zk: 1 };
   reviewPinned.set(id, pin);
   tip.addEventListener("pointerdown", e => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -4802,6 +4875,7 @@ function enterReviewMode() {
   if (countyListPanel) countyListPanel.classList.add("hidden");
   hideHoverTooltip();
   document.querySelectorAll(".map-box.state-done").forEach(b => b.classList.remove("state-done"));
+  NAT.clearDone();
   countyPaths.forEach(path => {
     path.classList.remove("correct", "wrong", "flash-correct", "found", "correct-recovered", ...RECOVERY_MISS_CLASSES, "flash-correct-recovered", "typing-highlight", "given-up-missed", "just-found");
     path.style.pointerEvents = "auto";
@@ -4904,6 +4978,7 @@ function initGame(countiesToPlay, isRetryMissedRun = false) {
   isGameActive = true;
   missedCounties.clear();
   flashForfeited.clear();
+  flashRunMistakes.clear();
   struggledCounties.clear();
   stateMistakes.clear();
   stateCompletionTimes = new Map();
@@ -4926,6 +5001,7 @@ function initGame(countiesToPlay, isRetryMissedRun = false) {
   if (btnForfeitTarget) btnForfeitTarget.classList.toggle("hidden", selectedMode === "type" || selectedMode === "tuc" || selectedMode === "type-hard");
   if (gameStopwatch) gameStopwatch.classList.toggle("hidden", !gameSettings.showStopwatch);
   document.querySelectorAll(".map-box.state-done").forEach(b => b.classList.remove("state-done"));
+  NAT.clearDone();
   document.body.dataset.playMode = selectedMode;
   countyPaths.forEach(path => {
     path.classList.remove("correct", "wrong", "flash-correct", "found", "correct-recovered", ...RECOVERY_MISS_CLASSES, "flash-correct-recovered", "typing-highlight", "given-up-missed", "just-found");
@@ -5014,7 +5090,7 @@ async function resumeSavedGame(snap) {
     selectedCounties = toCounties(snap.selected);
     gameIsPartial = !!snap.partial;
     const original = toCounties(snap.original);
-    await ensureStateMaps(activeStateKeys);
+    await ensureGameMaps(activeStateKeys);
     showScreen("screen-game");
     switchVisibleSvgMap();
     forcedNextTarget = snap.current ? byId.get(snap.current) || null : null;
@@ -5054,6 +5130,7 @@ async function resumeSavedGame(snap) {
     if (activeStateKeys.length >= 2) (snap.stateTimes || []).forEach(([k]) => {
       const box = document.querySelector(`.map-box[data-state="${k}"]`);
       if (box) box.classList.add("state-done");
+      NAT.markDone(k);
     });
     updateProgressCounter();
     renderCountyListPanel();
@@ -5387,7 +5464,7 @@ if (countyListPanel) new MutationObserver(() => {
 }).observe(countyListPanel, { attributes: true, attributeFilter: ["class"] });
 function toggleCountyListFor(stateKey) {
   if (!countyListPanel || !countyListAllowed()) return;
-  const svg = document.getElementById(stateData[stateKey]?.svgId);
+  const svg = stateSvg(stateKey);
   const showing = !countyListPanel.classList.contains("hidden");
   if (showing && countyListState === stateKey) {
     countyListPanel.classList.add("hidden");
@@ -5405,7 +5482,7 @@ const countyListStateSelect = document.getElementById("county-list-state-select"
 if (countyListStateSelect) countyListStateSelect.addEventListener("change", () => {
   countyListState = countyListStateSelect.value;
   renderCountyListPanel();
-  const svg = document.getElementById(stateData[countyListState]?.svgId);
+  const svg = stateSvg(countyListState);
   if (zoomedMap && svg) { enterMapZoom(svg); layoutZoom(); }
 });
 const countyListClose = document.getElementById("county-list-close");
@@ -5422,7 +5499,7 @@ function statePromptHTML(stateName) {
 }
 function jumpToStateMap(key) {
   const data = stateData[key];
-  const svg = data && document.getElementById(data.svgId);
+  const svg = data && stateSvg(key);
   if (!svg || !svg.getClientRects().length) return;
   const box = svg.closest(".map-box");
   const target = box && getComputedStyle(box).display !== "contents" ? box : svg;
@@ -5658,8 +5735,8 @@ let autoZoomedByGame = false;
 function autoZoomToTarget() {
   if (!gameSettings.autoZoom || !isGameActive || !currentTarget) return;
   if (selectedMode !== "mc" && selectedMode !== "type-strict") return;
-  const svg = document.getElementById(stateData[currentTarget.stateKey]?.svgId);
-  if (!svg || zoomedMap === svg) return;
+  const svg = stateSvg(currentTarget.stateKey);
+  if (!svg || NAT.owns(svg) || zoomedMap === svg) return;
   enterMapZoom(svg); layoutZoom();
   autoZoomedByGame = true;
 }
@@ -5762,6 +5839,7 @@ function markStateIfDone(stateKey) {
   if (activeStateKeys.length < 2) return;
   const box = document.querySelector(`.map-box[data-state="${stateKey}"]`);
   if (box) box.classList.add("state-done");
+  NAT.markDone(stateKey);
 }
 const lastFlashRepeatClickAt = new Map();
 const RECOVERY_MISS_CLASSES = ["recovered-miss-1", "recovered-miss-2", "recovered-miss-3"];
@@ -5856,6 +5934,7 @@ function handleCountyClick(pathEl) {
     struggledCounties.add(currentTarget);
     countyMistakes[currentTarget.id] = (countyMistakes[currentTarget.id] || 0) + 1;
     localStorage.setItem("countyMistakes", JSON.stringify(countyMistakes));
+    if (selectedMode === "pin-hard") flashRunMistakes.set(currentTarget.id, (flashRunMistakes.get(currentTarget.id) || 0) + 1);
     if (
       gameSettings.revealAnswerAfterMistakes &&
       (selectedMode === "pin" || selectedMode === "pin-hard") &&
@@ -6495,8 +6574,27 @@ function renderMissedSection(list) {
     .join("");
   summaryMissedSection.classList.remove("hidden");
 }
+// Flash keeps the map blank while you play. Once the run is over, show how it went:
+// clean = green, slipped = the usual miss colours, forfeited/unfinished = the give-up colour,
+// and let the player hover the counties again.
+function applyFlashResults() {
+  const left = new Set(targetPool.map(c => c.id));
+  originalTargetList.forEach(c => {
+    const els = getCountyElements(c.id);
+    if (flashForfeited.has(c.id) || left.has(c.id)) { els.forEach(el => { el.classList.add("given-up-missed"); el.style.pointerEvents = "auto"; }); return; }
+    const misses = flashRunMistakes.get(c.id) || 0;
+    els.forEach(el => {
+      el.getAnimations().forEach(a => a.cancel());
+      el.classList.remove("typing-highlight", "correct", "correct-recovered", ...RECOVERY_MISS_CLASSES);
+      if (misses > 0) applyRecoveredCountyColor(el, misses); else el.classList.add("correct");
+      el.style.pointerEvents = "auto";
+    });
+  });
+  countyPaths.forEach(path => { path.style.pointerEvents = "auto"; });
+}
 function showSummaryModal() {
   flashForfeited.forEach(id => getCountyElements(id).forEach(el => el.classList.add("given-up-missed")));
+  if (selectedMode === "pin-hard") applyFlashResults();
   if (autoZoomedByGame && zoomedMap) exitMapZoom();
   autoZoomedByGame = false;
   if (!modalSummary) return;
@@ -6540,7 +6638,7 @@ if (recentTimesElement) {
     }
     countyPaths.forEach(path => {
       if (selectedMode !== "pin-hard" && !path.classList.contains("correct-recovered")) path.classList.add("correct");
-      path.style.pointerEvents = "none";
+      path.style.pointerEvents = selectedMode === "pin-hard" ? "auto" : "none";
     });
     if (targetPrompt) targetPrompt.textContent = "Complete!";
     if (targetPrompt) targetPrompt.textContent = "Complete!";
@@ -6680,14 +6778,31 @@ document.addEventListener("keydown", e => {
   if (appContainer) appContainer.classList.add("wide-picker");
   const start = $("btn-start-game"), msg = $("home-msg"), skipWrap = $("home-skip-wrap"), skip = $("home-skip-learned");
   const learnWrap = $("home-learn-count-wrap"), learnRange = $("home-learn-count"), learnOut = $("home-learn-count-out");
+  const learnWarn = $("home-learn-warn");
+  const LEARN_WARN_ABOVE = 8;
   const syncLearnSlider = () => {
-    const n = Math.min(8, Math.max(4, parseInt(gameSettings.learnCount, 10) || 5));
-    learnRange.value = n; learnOut.textContent = n;
+    let max = 8;
+    try { max = Math.max(3, getActiveCountiesPool().length); } catch (e) {}
+    learnRange.min = 3; learnRange.max = max;
+    const n = Math.min(max, Math.max(3, parseInt(gameSettings.learnCount, 10) || 5));
+    learnRange.value = n; learnOut.value = n;
+    if (learnWarn) learnWarn.classList.toggle("hidden", n <= LEARN_WARN_ABOVE);
   };
-  learnRange.addEventListener("input", () => {
-    gameSettings.learnCount = parseInt(learnRange.value, 10);
-    learnOut.textContent = learnRange.value;
+  const applyLearnCount = n => {
+    gameSettings.learnCount = n;
+    learnRange.value = n;
+    if (learnWarn) learnWarn.classList.toggle("hidden", n <= LEARN_WARN_ABOVE);
     saveSettings();
+  };
+  learnOut.addEventListener("input", () => {
+    const n = parseInt(learnOut.value, 10), max = parseInt(learnRange.max, 10) || 8;
+    if (Number.isFinite(n) && n >= 3 && n <= max) applyLearnCount(n);
+  });
+  learnOut.addEventListener("change", syncLearnSlider);
+  learnOut.addEventListener("blur", syncLearnSlider);
+  learnRange.addEventListener("input", () => {
+    learnOut.value = learnRange.value;
+    applyLearnCount(parseInt(learnRange.value, 10));
     const sel = $("select-learn-count"); if (sel) sel.value = learnRange.value;
   });
   syncLearnSlider();
@@ -6695,6 +6810,7 @@ document.addEventListener("keydown", e => {
   const learnBtns = [...layout.querySelectorAll("[data-home-learn]")];
   let chosen = null;
   function updateSkip() {
+    syncLearnSlider();
     learnWrap.classList.toggle("hidden", !(chosen && chosen.kind === "learn" && chosen.mode !== "review" && activeStateKeys.length > 0));
     skipWrap.classList.toggle("hidden", !(chosen && chosen.kind === "learn" && chosen.mode !== "review" && activeStateKeys.length > 0));
     msg.textContent = "";
@@ -6776,7 +6892,7 @@ document.addEventListener("keydown", e => {
       const places = activeStateKeys.flatMap(k => (stateData[k] ? stateData[k].counties : [])).filter(c => !excluded.has(c.id));
       if (places.length && places.every(c => tucDesignation(c) === "County") && !(await confirmAllCounties())) return;
     }
-    try { await ensureStateMaps(activeStateKeys); }
+    try { await (chosen.mode === "review" ? ensureGameMaps(activeStateKeys) : ensureStateMaps(activeStateKeys)); }
     catch (err) { msg.textContent = "Couldn't load the map data."; return; }
     if (chosen.mode === "review") { startReview(); return; }
     const ok = window.startStudyFromHome(chosen.mode, activeStateKeys.slice(), skip.checked, excluded);

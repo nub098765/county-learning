@@ -18,6 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Roboto+Serif:opsz,wght@8..144,300;400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="geonerds.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="national-game.css">
 <style id="review-size-css">
   /* Review Mode label-size slider: its own row under the header buttons (and, while a map is zoomed, under the zoom Clear button) */
   #screen-game .game-header { flex-wrap: wrap; row-gap: 0.6rem; }
@@ -30,10 +31,24 @@
   .review-size input[type="range"] { width: min(260px, 60vw); height: 1.1rem; margin: 0; accent-color: #2d5a27; cursor: pointer; }
   body.dark-mode .review-size input[type="range"] { accent-color: #45a049; }
   .review-size input[type="range"]:focus-visible { outline: 2px dashed #6b6b5f; outline-offset: 3px; border-radius: 6px; }
+  .review-follow { display: inline-flex; flex-direction: row; align-items: center; gap: 0.35rem; font-size: 0.72rem; font-weight: 500; cursor: pointer; }
+  .review-follow input { margin: 0; accent-color: #2d5a27; cursor: pointer; }
+  body.dark-mode .review-follow input { accent-color: #45a049; }
   .zoom-size-top { position: fixed; z-index: 60; padding: 0.4rem 0.9rem; border-radius: 8px; background: rgba(20, 20, 20, .72); color: #fdeca6; }
   .zoom-size-top input[type="range"] { width: 130px; accent-color: #45a049; }
   /* when the zoomed map shows the normal game buttons, the header slider is already on screen; the zoom Clear button is hidden then, so this copy would sit at the top-left corner */
   body.zoom-game-buttons .zoom-size-top { display: none; }
+  /* "Keep game buttons on screen when zoomed" makes the header click-through except for buttons, which also made this slider impossible to grab */
+  body.map-zoomed.zoom-game-buttons .game-header .review-size { pointer-events: auto; }
+</style>
+<style id="credits-folks-css">
+.site-credits .credits-folks { position: relative; display: inline-block; text-decoration: underline; cursor: help; pointer-events: auto; outline: none; }
+.site-credits .credits-folks-tip { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: max-content; max-width: min(19rem, 85vw); padding: 0.55rem 0.75rem; border-radius: 8px; background: #1a1a1a; color: #fff; font-size: 0.75rem; line-height: 1.5; text-decoration: none; text-align: left; box-shadow: 0 4px 14px rgba(0,0,0,.3); opacity: 0; visibility: hidden; transition: opacity .12s; pointer-events: none; }
+.site-credits .credits-folks:hover .credits-folks-tip, .site-credits .credits-folks:focus .credits-folks-tip { opacity: 1; visibility: visible; }
+.credits-folks-tip b { display: block; margin-bottom: 0.25rem; font-weight: 700; }
+.credits-folks-tip ul { margin: 0; padding: 0; list-style: none; column-gap: 1.4rem; }
+.credits-folks-tip ul.two { column-count: 2; }
+body.dark-mode .site-credits .credits-folks-tip { background: #f2ecd9; color: #1a1a1a; }
 </style>
 </head>
 <body>
@@ -67,6 +82,7 @@
   <div id="site-credits" class="site-credits">
   Made by nub098765<br>
   Idea and playtesting by mellohihellohi<br>
+  Additional playtesting by these <span class="credits-folks" id="credits-folks" tabindex="0" aria-describedby="credits-folks-tip">wonderful folks<span class="credits-folks-tip" id="credits-folks-tip" role="tooltip"></span></span> :)<br>
   Coastlines &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a><br>County boundaries: U.S. Census Bureau
 </div>
   <button type="button" id="home-who" class="home-who hidden" title="Your profile"><span id="home-who-name"></span><span id="home-who-pts"></span></button>
@@ -108,7 +124,7 @@
        <p class="subtitle">How would you like to learn the US, county by county?</p>
        <div class="home-columns">
          <div class="home-col"><h2>Play</h2><div class="mode-options"><button type="button" class="btn-mode mode-pin" data-home-mode="pin" aria-pressed="false"><strong>Pin</strong><span>Click the county you are given; once found, it stays filled.</span></button><button type="button" class="btn-mode mode-pin" data-home-mode="pin-hard" aria-pressed="false"><strong>Flash</strong><span>Click the county you are given; once found, it flashes briefly.</span></button><button type="button" class="btn-mode mode-mc" data-home-mode="mc" aria-pressed="false"><strong>Multiple-Choice</strong><span>Pick the highlighted county's name from four options.</span></button><button type="button" class="btn-mode mode-list" data-home-mode="type" aria-pressed="false"><strong>List</strong><span>Type any county, in any order, and see how many you can list.</span></button><button type="button" class="btn-mode mode-type" data-home-mode="type-strict" aria-pressed="false"><strong>Type</strong><span>Type the name of a specific highlighted county and press Enter.</span></button><button type="button" class="btn-mode mode-type" data-home-mode="type-hard" aria-pressed="false"><strong>Identify</strong><span>Click a county, then type its name and press Enter.</span></button></div></div>
-         <div class="home-col"><h2>Learn</h2><div class="mode-options"><button type="button" class="btn-mode mode-pin" data-home-learn="pin" aria-pressed="false"><strong>Pin</strong><span>Learn five at a time, then click each county on the map.</span></button><button type="button" class="btn-mode mode-mc" data-home-learn="mc" aria-pressed="false"><strong>Multiple-Choice</strong><span>Learn five at a time, then pick the right name from four options.</span></button><button type="button" class="btn-mode mode-type" data-home-learn="type" aria-pressed="false"><strong>Type</strong><span>Learn five at a time, then type each county's name.</span></button><button type="button" class="btn-mode mode-all" data-home-learn="all" aria-pressed="false"><strong>All</strong><span>Learn five at a time, then multiple-choice, typing, and pinning.</span></button><button type="button" class="btn-mode mode-desig" data-home-learn="desig" aria-pressed="false"><strong>Designations</strong><span>Learn five at a time, then pick what kind of place it is: county, city, parish, etc.</span></button><button type="button" class="btn-mode mode-list" data-home-learn="review" aria-pressed="false"><strong>Review</strong><span>Hover over counties to see their names. No quiz, no score.</span></button></div></div>
+         <div class="home-col"><h2>Learn</h2><div class="mode-options"><button type="button" class="btn-mode mode-pin" data-home-learn="pin" aria-pressed="false"><strong>Pin</strong><span>Learn a few at a time, then click each county on the map.</span></button><button type="button" class="btn-mode mode-mc" data-home-learn="mc" aria-pressed="false"><strong>Multiple-Choice</strong><span>Learn a few at a time, then pick the right name from four options.</span></button><button type="button" class="btn-mode mode-type" data-home-learn="type" aria-pressed="false"><strong>Type</strong><span>Learn a few at a time, then type each county's name.</span></button><button type="button" class="btn-mode mode-all" data-home-learn="all" aria-pressed="false"><strong>All</strong><span>Learn a few at a time, then multiple-choice, typing, and pinning.</span></button><button type="button" class="btn-mode mode-desig" data-home-learn="desig" aria-pressed="false"><strong>Designations</strong><span>Learn a few at a time, then pick what kind of place it is: county, city, parish, etc.</span></button><button type="button" class="btn-mode mode-list" data-home-learn="review" aria-pressed="false"><strong>Review</strong><span>Hover over counties to see their names. No quiz, no score.</span></button></div></div>
        </div>
        <button id="btn-start-game" class="btn-launch" disabled title="Select at least one state to play.">Play</button>
        <button type="button" class="btn-ultimate" data-home-mode="tuc" aria-pressed="false">The Ultimate Challenge</button>
@@ -116,9 +132,10 @@
        <div class="home-options">
       <label id="home-skip-wrap" class="study-skip hidden"><input type="checkbox" id="home-skip-learned" checked> <span>Skip <span data-unit="plural">counties</span> I've already learned</span></label>
       <label id="home-learn-count-wrap" class="study-skip home-slider hidden">
-        <span><span data-unit="plural" data-cap>Counties</span> per round: <strong id="home-learn-count-out">5</strong></span>
-        <input type="range" id="home-learn-count" min="4" max="8" step="1" value="5">
+        <span><span data-unit="plural" data-cap>Counties</span> per round: <input type="number" id="home-learn-count-out" class="home-learn-num" min="3" step="1" value="5" inputmode="numeric" aria-label="Number per round"></span>
+        <input type="range" id="home-learn-count" min="3" max="8" step="1" value="5">
       </label>
+      <p id="home-learn-warn" class="hidden" role="note">Heads up: more than 8 at a time is a lot to hold in your head. Smaller rounds tend to stick better, so go big only if you know that works for you.</p>
          <div id="county-options-panel" class="county-panel hidden">
        <p class="plain-prompt">Would you like to exclude any <span data-unit="plural">counties</span>?</p>
      <div class="radio-group">
@@ -344,6 +361,17 @@
 <option value="2">2</option>
 <option value="3">3</option>
 <option value="4">4</option>
+</select>
+</div>
+<div class="setting-item" id="setting-national-layout">
+<div class="setting-text">
+<label for="select-national-layout">National Map Layout</label>
+<p class="setting-desc">Draw the chosen states together on one map of the US, with the other states greyed out. Auto switches it on when you choose 10 or more states.</p>
+</div>
+<select id="select-national-layout">
+<option value="auto">Auto (10+ states)</option>
+<option value="on">Always</option>
+<option value="off">Never</option>
 </select>
 </div>
 <div class="setting-item" id="setting-dividers-for-few-states">
@@ -671,7 +699,7 @@
    <div class="mode-options">
      <button id="btn-goto-study" class="btn-mode mode-list">
        <strong>Study</strong>
-       <span>See each county highlighted on the map with its name, five at a time, then get quizzed on them.</span>
+       <span>See each county highlighted on the map with its name, a few at a time, then get quizzed on them.</span>
      </button>
    </div>
    <button class="btn-back" data-target="screen-home">Back</button>
@@ -681,19 +709,19 @@
    <div class="mode-options">
      <button class="btn-mode mode-list" data-study-mode="all">
        <strong>All</strong>
-       <span>Learn five at a time, then multiple-choice, typing, and pinning.</span>
+       <span>Learn a few at a time, then multiple-choice, typing, and pinning.</span>
      </button>
      <button class="btn-mode mode-list" data-study-mode="mc">
        <strong>Multiple-Choice</strong>
-       <span>Learn five at a time, then pick the right name from four options.</span>
+       <span>Learn a few at a time, then pick the right name from four options.</span>
      </button>
      <button class="btn-mode mode-type" data-study-mode="type">
        <strong>Type</strong>
-       <span>Learn five at a time, then type each county's name.</span>
+       <span>Learn a few at a time, then type each county's name.</span>
      </button>
      <button class="btn-mode mode-pin" data-study-mode="pin">
        <strong>Pin</strong>
-       <span>Learn five at a time, then click each county on the map.</span>
+       <span>Learn a few at a time, then click each county on the map.</span>
      </button>
    </div>
    <button class="btn-back" data-target="screen-learn">Back</button>
@@ -847,7 +875,7 @@
      <button id="btn-review-arrows" class="btn-secondary hidden" aria-pressed="true" title="Show or hide the arrows from dragged labels to their counties">Arrows</button>
      <button id="btn-review-labels" class="btn-secondary hidden" aria-pressed="true" title="Show or hide the labels (hold Shift to flip them for a moment)">Labels</button>
      <button id="btn-review-clear" class="btn-secondary hidden" title="Remove every label and arrow you've pinned">Clear</button>
-     <label id="review-size-wrap" class="review-size hidden" title="Make the pinned labels smaller or bigger"><span>Label size</span><input type="range" id="review-label-size" min="40" max="140" step="5" value="100" aria-label="Label size"></label>
+     <div id="review-size-wrap" class="review-size hidden" title="Make the pinned labels smaller or bigger"><span>Label size</span><input type="range" id="review-label-size" min="40" max="140" step="5" value="100" aria-label="Label size"><label class="review-follow" title="Labels keep their size relative to the state: bigger when you zoom in, smaller when you zoom out"><input type="checkbox" id="review-follow-zoom"><span>Scale with zoom</span></label></div>
      <button id="btn-restart" class="btn-secondary">Restart</button>
      <button id="btn-give-up" class="btn-secondary">Give Up</button>
      <button id="btn-forfeit-target" class="btn-secondary" title="Count this county as missed and move on to the next one">Forfeit This One</button>
@@ -1067,10 +1095,48 @@
 <script src="account.js"></script>
 <script src="maps/manifest.js"></script>
 <script src="maps/manifest-extra.js"></script>
+<script src="national-detail.js"></script>
+<script src="national-game.js"></script>
 <script src="script.js"></script>
 <script src="history.js"></script>
 <script src="report.js"></script>
 <script src="records-list.js"></script>
 <script src="tutorial.js"></script>
+<script>
+/* "wonderful folks" tooltip: everyone in SPECIAL_BADGES who is a channel owner or has the wrench, except the two people already credited above */
+(function () {
+  var host = document.getElementById("credits-folks"), tip = document.getElementById("credits-folks-tip");
+  if (!host || !tip) return;
+  var ALREADY_CREDITED = { "nub098765": 1, "mellohihellohi": 1 };
+  // how a name is written in the list (anyone not listed here is shown exactly as it's spelled in SPECIAL_BADGES)
+  var DISPLAY_NAMES = { "daydownerrr": "DayDownerrr", "gamergirljimmy": "GamerGirlJimmy", "goducks": "GoDucks", "kira": "Kira", "macheese": "Macheese",
+                        "niceshirtbro": "NiceShirtBro", "phil": "Phil", "raine": "Raine", "stalgoodman": "StalGoodman" };
+  function names() {
+    var badges = window.SPECIAL_BADGES || {};
+    var hasOwner = typeof CHANNEL_OWNER !== "undefined", hasWrench = typeof WRENCH !== "undefined";
+    var out = [], seen = {};
+    Object.keys(badges).forEach(function (k) {
+      var low = k.toLowerCase();
+      if (ALREADY_CREDITED[low] || seen[low]) return;
+      var v = badges[k];
+      // if the badge constants can't be reached from here, fall back to listing everyone in SPECIAL_BADGES
+      var wanted = (hasOwner || hasWrench) ? ((hasOwner && v === CHANNEL_OWNER) || (hasWrench && v === WRENCH)) : true;
+      if (wanted) { seen[low] = 1; out.push(DISPLAY_NAMES[low] || k); }
+    });
+    return out.sort(function (a, b) { return a.toLowerCase().localeCompare(b.toLowerCase()); });
+  }
+  function fill() {
+    var list = names();
+    tip.textContent = "";
+    var title = document.createElement("b"); title.textContent = "THANK YOU!!! :DDD"; tip.appendChild(title);
+    var ul = document.createElement("ul"); if (list.length > 8) ul.className = "two";
+    (list.length ? list : ["(list not available)"]).forEach(function (n) { var li = document.createElement("li"); li.textContent = n; ul.appendChild(li); });
+    tip.appendChild(ul);
+  }
+  host.addEventListener("mouseenter", fill);
+  host.addEventListener("focus", fill);
+  fill();
+})();
+</script>
 </body>
 </html>

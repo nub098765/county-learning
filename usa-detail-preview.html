@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>National map: detail preview</title>
+<style>
+:root{--bg:#fdeca6;--fg:#1c1c1a;--land:#e8e4d9;--stroke:#6b6b5f;--sb:#2a2a26;--hl:#7fa9e6;--sea:#bcd3e6}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1a18;--fg:#fdeca6;--land:#3a3a34;--stroke:#6b6b5f;--sb:#b9b49e;--hl:#4f6785;--sea:#222a30}}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 Georgia,serif;height:100vh;display:flex;flex-direction:column}
+#bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px}
+#bar button{font:inherit;padding:3px 9px;cursor:pointer;border:1px solid var(--stroke);background:transparent;color:inherit;border-radius:4px}
+#bar button.on{background:var(--hl);color:#000}
+#info{margin-left:auto;font-weight:700}
+#wrap{flex:1;min-height:0;position:relative;background:var(--sea)}#wrap svg{width:100%;height:100%;display:block;cursor:grab}
+.county{fill:var(--land);stroke:var(--stroke);stroke-width:.5px;vector-effect:non-scaling-stroke}.county:hover{fill:var(--hl)}
+.state-borders{stroke:var(--sb);stroke-width:1.3px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+</style>
+<div id="bar"><b>Detail preview</b><span id="btns"></span><button id="none">All coarse</button><span id="status"></span><span id="info">&nbsp;</span></div>
+<div id="wrap"></div>
+<script src="svg-usa.lo.js"></script><script src="national-detail.js"></script><script src="detail/index.js"></script>
+<script>
+const wrap=document.getElementById("wrap"),info=document.getElementById("info"),status=document.getElementById("status");
+wrap.innerHTML=window.__stateMaps["svg-usa.lo"];
+const svg=wrap.querySelector("svg");svg.removeAttribute("width");
+const vb0=svg.getAttribute("viewBox").split(" ").map(Number);let vb=vb0.slice();const setvb=()=>svg.setAttribute("viewBox",vb.join(" "));
+const nd=NationalDetail.attach(svg,{dir:"detail/",maxFull:10});
+const pretty=s=>s.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+const idx=window.__nationalDetailIndex||{},sel=[];
+const btns=document.getElementById("btns");
+Object.keys(idx).forEach(k=>{const b=document.createElement("button");b.textContent=pretty(k);b.dataset.k=k;btns.appendChild(b);
+ b.onclick=()=>{const i=sel.indexOf(k);i<0?sel.push(k):sel.splice(i,1);apply()}});
+document.getElementById("none").onclick=()=>{sel.length=0;apply()};
+function apply(){status.textContent="loading…";nd.upgradeBase().then(()=>nd.show(sel)).then(()=>{const l=nd.loaded();
+ btns.querySelectorAll("button").forEach(b=>b.classList.toggle("on",l.includes(b.dataset.k)));
+ status.textContent=l.length?("fine detail: "+l.length+" state"+(l.length>1?"s":"")+", "+(l.reduce((s,k)=>s+idx[k].bytes,0)/1e6).toFixed(1)+" MB"):"all coarse"})}
+svg.addEventListener("mouseover",e=>{const p=e.target.closest(".county");info.textContent=p?p.dataset.name+", "+pretty(p.dataset.state):"\u00a0"});
+let drag=null;svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,vx:vb[0],vy:vb[1]}});
+window.addEventListener("pointermove",e=>{if(!drag)return;const r=svg.getBoundingClientRect(),k=vb[2]/r.width;vb[0]=drag.vx-(e.clientX-drag.x)*k;vb[1]=drag.vy-(e.clientY-drag.y)*k;setvb()});
+window.addEventListener("pointerup",()=>drag=null);
+svg.addEventListener("wheel",e=>{e.preventDefault();const r=svg.getBoundingClientRect(),f=Math.exp(e.deltaY*0.0015),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+ const nw=Math.min(vb0[2],vb[2]*f),nh=nw*vb[3]/vb[2];vb[0]+=(vb[2]-nw)*px;vb[1]+=(vb[3]-nh)*py;vb[2]=nw;vb[3]=nh;setvb()},{passive:false});
+</script>

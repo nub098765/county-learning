@@ -274,7 +274,7 @@ def polygons_of(g):
 INCLUDE_LAKES = {
     "iliamna", "okeechobee", "pontchartrain", "maurepas", "salvador",
     "of the woods", "mille lacs", "leech", "winnibigoshish", "red", "upper red", "lower red", "rainy",
-    "champlain", "oneida", "cayuga", "seneca", "mattamuskeet", "great salt", "winnebago",
+    "champlain", "oneida", "cayuga", "seneca", "mattamuskeet", "great salt", "winnebago", "cataouatche"
 }
 
 

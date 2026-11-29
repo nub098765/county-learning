@@ -51,7 +51,7 @@ NAMES = {
     "Jarvis Island": ("jarvis-island", "Jarvis Island"),
     "Johnston Atoll": ("johnston-atoll", "Johnston Atoll"),
     "Kingman Reef": ("kingman-reef", "Kingman Reef"),
-    "Midway Atoll": ("midway-atoll", "Midway Atoll"),
+    "Midway Atoll": ("midway-atoll", "Midway Islands"),
     "Navassa Island": ("navassa-island", "Navassa Island"),
     "Palmyra Atoll": ("palmyra-atoll", "Palmyra Atoll"),
     "Wake Island": ("wake-island", "Wake Island"),

@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>National county map: preview</title>
+<style>
+:root{--bg:#fdeca6;--fg:#1c1c1a;--land:#e8e4d9;--stroke:#6b6b5f;--sb:#2a2a26;--hl:#7fa9e6}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1a18;--fg:#fdeca6;--land:#3a3a34;--stroke:#6b6b5f;--sb:#b9b49e;--hl:#4f6785}}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 Georgia,serif;height:100vh;display:flex;flex-direction:column}
+#bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 12px}#bar button{font:inherit;padding:4px 10px;cursor:pointer}
+#info{margin-left:auto;font-weight:700}#wrap{flex:1;min-height:0;position:relative}#wrap svg{width:100%;height:100%;display:block;cursor:grab}
+.county{fill:var(--land);stroke:var(--stroke);stroke-width:.5px;vector-effect:non-scaling-stroke}.county:hover{fill:var(--hl)}
+.state-borders{stroke:var(--sb);stroke-width:1.3px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.has-sel .county{fill-opacity:.28;stroke-opacity:.5}.has-sel .county.sel{fill-opacity:1;stroke-opacity:1}
+</style>
+<div id="bar"><b>National map preview</b><button id="dt">Detail: coarse (click for full)</button><span>wheel = zoom, drag = pan, click a county = toggle its state as "playable"</span><span id="info">&nbsp;</span></div>
+<div id="wrap"></div>
+<script src="svg-usa.lo.js"></script><script src="svg-usa.js"></script>
+<script>
+const wrap=document.getElementById("wrap"),info=document.getElementById("info");wrap.innerHTML=window.__stateMaps["svg-usa.lo"];
+const svg=wrap.querySelector("svg");svg.removeAttribute("width");const vb0=svg.getAttribute("viewBox").split(" ").map(Number);let vb=vb0.slice();
+const setvb=()=>svg.setAttribute("viewBox",vb.join(" "));
+// detail swap: same idea as the game's upgradeToFullDetail (swap each path's d by id; ids, classes and state stay put)
+const full=document.createElement("div");full.innerHTML=window.__stateMaps["svg-usa"];let isFull=false;
+document.getElementById("dt").onclick=function(){isFull=!isFull;const src=isFull?full:null;
+ if(isFull){full.querySelectorAll("path.county").forEach(p=>{const t=svg.getElementById(p.id);if(t)t.setAttribute("d",p.getAttribute("d"))});svg.querySelector(".state-borders").setAttribute("d",full.querySelector(".state-borders").getAttribute("d"))}
+ else{const lo=document.createElement("div");lo.innerHTML=window.__stateMaps["svg-usa.lo"];lo.querySelectorAll("path.county").forEach(p=>{const t=svg.getElementById(p.id);if(t)t.setAttribute("d",p.getAttribute("d"))});svg.querySelector(".state-borders").setAttribute("d",lo.querySelector(".state-borders").getAttribute("d"))}
+ this.textContent="Detail: "+(isFull?"full (click for coarse)":"coarse (click for full)")};
+const pretty=s=>s.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+svg.addEventListener("mouseover",e=>{const p=e.target.closest(".county");info.textContent=p?p.dataset.name+", "+pretty(p.dataset.state):"\u00a0"});
+const sel=new Set();svg.addEventListener("click",e=>{if(moved)return;const p=e.target.closest(".county");if(!p)return;const s=p.dataset.state;sel.has(s)?sel.delete(s):sel.add(s);
+ svg.classList.toggle("has-sel",sel.size>0);svg.querySelectorAll(".county").forEach(c=>c.classList.toggle("sel",sel.has(c.dataset.state)))});
+let drag=null,moved=false;
+svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,vx:vb[0],vy:vb[1]};moved=false});
+window.addEventListener("pointermove",e=>{if(!drag)return;const r=svg.getBoundingClientRect(),k=vb[2]/r.width;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)moved=true;vb[0]=drag.vx-(e.clientX-drag.x)*k;vb[1]=drag.vy-(e.clientY-drag.y)*k;setvb()});
+window.addEventListener("pointerup",()=>{drag=null;setTimeout(()=>moved=false,0)});
+svg.addEventListener("wheel",e=>{e.preventDefault();const r=svg.getBoundingClientRect(),f=Math.exp(e.deltaY*0.0015),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+ const nw=Math.min(vb0[2],vb[2]*f),nh=nw*vb[3]/vb[2];vb[0]+=(vb[2]-nw)*px;vb[1]+=(vb[3]-nh)*py;vb[2]=nw;vb[3]=nh;setvb()},{passive:false});
+</script>

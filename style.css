@@ -4653,3 +4653,12 @@ body[data-page="points"] .app-container { max-width: 96vw; width: 96vw; }
 #svg-united-states-minor-outlying-islands path.county:not(.va-callout) {
   filter: brightness(1.45);
 }
+/* Learn count: number box, no overlap, red warning without a divider line */
+.home-slider { flex-wrap: wrap; justify-content: center; }
+.home-slider > span { width: auto; min-width: 14rem; }
+.home-learn-num { width: 4.5rem; font: inherit; font-weight: 700; text-align: center; padding: 0.1rem 0.3rem; border: 1px solid #ccc; border-radius: 6px; background: #fff; color: inherit; }
+body.dark-mode .home-learn-num { background: #2a2a26; border-color: #555; }
+#home-learn-warn { font-size: 0.85rem; line-height: 1.35; text-align: center; border-radius: 10px; padding: 0.5rem 0.8rem; color: #8a3b33; background: rgba(224, 115, 107, 0.12); border: 1px solid rgba(224, 115, 107, 0.35); }
+.home-options > #home-learn-warn:not(.hidden) { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgba(224, 115, 107, 0.35); }
+body.dark-mode #home-learn-warn { color: #f2a69e; background: rgba(242, 139, 130, 0.1); border-color: rgba(242, 139, 130, 0.3); }
+body.dark-mode .home-options > #home-learn-warn:not(.hidden) { border-top-color: rgba(242, 139, 130, 0.3); }

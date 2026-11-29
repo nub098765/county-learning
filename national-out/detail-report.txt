@@ -1,0 +1,323 @@
+read 3235 Census counties from cb_2025_us_county_500k.zip
+national canvas: viewBox 0 0 48000 30389  (0.097 km per unit)
+
+== Delaware  (map-delaware.js, FIPS 10): 3 paths, 3 matched to the national map, viewBox 16000 x 38522
+   projection: local Albers, bounds nudged +0.010, +1.360, +0.000, +0.910; scale 249.8929 units/km; county-edge error median 9 m, 90% 26 m (9 of 12 edge values used)
+   rings 61 -> 57  (holes 0 -> 0; dropped: 4 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/delaware.js  (0.14 MB, 3 counties)
+
+== Alabama  (svg-alabama.js, FIPS 01): 67 paths, 67 matched to the national map, viewBox 16000 x 25104
+   projection: local Albers, bounds nudged +0.000, +0.050, +0.000, -0.080; scale 47.2909 units/km; county-edge error median 6 m, 90% 13 m (257 of 268 edge values used)
+   rings 162 -> 158  (holes 3 -> 3; dropped: 4 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/alabama.js  (0.75 MB, 67 counties)
+
+== Alaska  (svg-alaska.js, FIPS 02): 30 paths, 30 matched to the national map, viewBox 16000 x 8585
+   projection: fixed projection; scale 4.3706 units/km; county-edge error median 61 m, 90% 117 m (112 of 120 edge values used)
+   rings 2897 -> 2858  (holes 240 -> 201; dropped: 39 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/alaska.js  (2.62 MB, 30 counties)
+SKIP svg-american-samoa.js              none of its 5 path ids are national-map counties (territory / outlying islands / unknown ids)
+
+== Arizona  (svg-arizona.js, FIPS 04): 15 paths, 15 matched to the national map, viewBox 16000 x 18540
+   projection: local Albers, bounds nudged +0.000, +0.130, +0.000, +0.000; scale 29.3362 units/km; county-edge error median 7 m, 90% 22 m (59 of 60 edge values used)
+   rings 29 -> 29  (holes 7 -> 7; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/arizona.js  (0.38 MB, 15 counties)
+
+== Arkansas  (svg-arkansas.js, FIPS 05): 75 paths, 75 matched to the national map, viewBox 16000 x 13947
+   projection: local Albers, bounds nudged +0.000, -0.300, +0.000, -0.050; scale 35.7466 units/km; county-edge error median 7 m, 90% 18 m (295 of 300 edge values used)
+   rings 90 -> 90  (holes 7 -> 7; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/arkansas.js  (0.93 MB, 75 counties)
+
+== California  (svg-california.js, FIPS 06): 58 paths, 58 matched to the national map, viewBox 16000 x 18628
+   projection: local Albers, bounds nudged -0.050, -0.800, +0.000, -0.100; scale 17.5903 units/km; county-edge error median 21 m, 90% 69 m (198 of 232 edge values used)
+   rings 517 -> 517  (holes 6 -> 6; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/california.js  (1.51 MB, 58 counties)
+
+== Colorado  (svg-colorado.js, FIPS 08): 64 paths, 64 matched to the national map, viewBox 16000 x 11566
+   projection: local Albers, bounds nudged +0.000, -0.200, +0.000, +0.000; scale 25.6645 units/km; county-edge error median 9 m, 90% 24 m (256 of 256 edge values used)
+   rings 86 -> 86  (holes 8 -> 8; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/colorado.js  (0.62 MB, 64 counties)
+
+== Connecticut  (svg-connecticut.js, FIPS 09): 9 paths, 9 matched to the national map, viewBox 16000 x 11699
+   projection: local Albers, bounds nudged -0.010, +0.540, +0.000, -0.030; scale 98.5614 units/km; county-edge error median 3 m, 90% 13 m (29 of 36 edge values used)
+   rings 115 -> 109  (holes 1 -> 1; dropped: 6 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/connecticut.js  (0.23 MB, 9 counties)
+
+== District of Columbia  (svg-district-of-columbia.js, FIPS 11): 1 paths, 1 matched to the national map, viewBox 16000 x 19880
+   projection: local Albers, bounds nudged +1.500, -0.890, +1.000, +0.550; scale 880.0943 units/km; county-edge error median 0 m, 90% 0 m (4 of 4 edge values used)
+   rings 1 -> 1  (holes 0 -> 0; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/district_of_columbia.js  (0.01 MB, 1 counties)
+
+== Florida  (svg-florida.js, FIPS 12): 67 paths, 67 matched to the national map, viewBox 16000 x 15577
+   projection: local Albers, bounds nudged +0.000, -0.850, +0.000, +0.150; scale 21.5730 units/km; county-edge error median 18 m, 90% 51 m (247 of 268 edge values used)
+   rings 4258 -> 4251  (holes 39 -> 32; dropped: 7 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/florida.js  (3.98 MB, 67 counties)
+
+== Georgia  (svg-georgia.js, FIPS 13): 159 paths, 159 matched to the national map, viewBox 16000 x 18631
+   projection: local Albers, bounds nudged +0.050, +0.220, +0.000, +0.210; scale 36.1536 units/km; county-edge error median 8 m, 90% 19 m (620 of 636 edge values used)
+   rings 305 -> 303  (holes 20 -> 19; dropped: 2 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/georgia.js  (1.82 MB, 159 counties)
+SKIP svg-guam.js                        none of its 1 path ids are national-map counties (territory / outlying islands / unknown ids)
+
+== Hawaii  (svg-hawaii.js, FIPS 15): 5 paths, 5 matched to the national map, viewBox 16000 x 9775
+   projection: fixed projection; scale 26.6359 units/km; county-edge error median 14 m, 90% 39 m (16 of 20 edge values used)
+   rings 113 -> 113  (holes 0 -> 0; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/hawaii.js  (0.27 MB, 5 counties)
+
+== Idaho  (svg-idaho.js, FIPS 16): 44 paths, 44 matched to the national map, viewBox 16000 x 24887
+   projection: local Albers, bounds nudged +0.000, +0.030, +0.000, +0.000; scale 31.7780 units/km; county-edge error median 8 m, 90% 15 m (172 of 176 edge values used)
+   rings 79 -> 79  (holes 18 -> 18; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/idaho.js  (0.82 MB, 44 counties)
+
+== Illinois  (svg-illinois.js, FIPS 17): 102 paths, 102 matched to the national map, viewBox 16000 x 28552
+   projection: local Albers, bounds nudged +0.480, +0.170, +0.000, +0.070; scale 46.3623 units/km; county-edge error median 6 m, 90% 15 m (405 of 408 edge values used)
+   rings 102 -> 102  (holes 0 -> 0; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/illinois.js  (0.63 MB, 102 counties)
+
+== Indiana  (svg-indiana.js, FIPS 18): 92 paths, 92 matched to the national map, viewBox 16000 x 24486
+   projection: local Albers, bounds nudged +0.000, +0.150, +0.000, +0.110; scale 55.2740 units/km; county-edge error median 4 m, 90% 11 m (362 of 368 edge values used)
+   rings 94 -> 94  (holes 0 -> 0; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/indiana.js  (0.52 MB, 92 counties)
+
+== Iowa  (svg-iowa.js, FIPS 19): 99 paths, 99 matched to the national map, viewBox 16000 x 10468
+   projection: local Albers, bounds nudged +0.000, -0.200, +0.000, +0.010; scale 29.8983 units/km; county-edge error median 8 m, 90% 17 m (395 of 396 edge values used)
+   rings 100 -> 100  (holes 0 -> 0; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/iowa.js  (0.44 MB, 99 counties)
+
+== Kansas  (svg-kansas.js, FIPS 20): 105 paths, 105 matched to the national map, viewBox 16000 x 8234
+   projection: local Albers, bounds nudged +0.000, -0.150, +0.010, +0.160; scale 24.2133 units/km; county-edge error median 10 m, 90% 26 m (419 of 420 edge values used)
+   rings 105 -> 105  (holes 0 -> 0; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/kansas.js  (0.49 MB, 105 counties)
+
+== Kentucky  (svg-kentucky.js, FIPS 21): 120 paths, 120 matched to the national map, viewBox 16000 x 6911
+   projection: local Albers, bounds nudged +0.000, -0.060, +0.000, -0.230; scale 23.6533 units/km; county-edge error median 12 m, 90% 25 m (475 of 480 edge values used)
+   rings 138 -> 138  (holes 5 -> 5; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/kentucky.js  (1.39 MB, 120 counties)
+
+== Louisiana  (svg-louisiana.js, FIPS 22): 64 paths, 64 matched to the national map, viewBox 16000 x 14588
+   projection: local Albers, bounds nudged +0.050, +0.230, +0.000, +0.440; scale 32.0864 units/km; county-edge error median 9 m, 90% 25 m (230 of 256 edge values used)
+   rings 3936 -> 3934  (holes 386 -> 384; dropped: 2 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/louisiana.js  (2.80 MB, 64 counties)
+
+== Maine  (svg-maine.js, FIPS 23): 16 paths, 16 matched to the national map, viewBox 16000 x 24427
+   projection: local Albers, bounds nudged +0.010, +0.900, +0.000, +0.010; scale 49.1625 units/km; county-edge error median 8 m, 90% 31 m (50 of 64 edge values used)
+   rings 1438 -> 1399  (holes 11 -> 11; dropped: 39 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/maine.js  (1.61 MB, 16 counties)
+
+== Maryland  (svg-maryland.js, FIPS 24): 24 paths, 24 matched to the national map, viewBox 16000 x 8521
+   projection: local Albers, bounds nudged +0.050, -1.580, +0.000, +0.420; scale 41.5306 units/km; county-edge error median 9 m, 90% 30 m (86 of 96 edge values used)
+   rings 894 -> 823  (holes 1 -> 1; dropped: 71 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/maryland.js  (1.55 MB, 24 counties)
+
+== Massachusetts  (svg-massachusetts.js, FIPS 25): 14 paths, 14 matched to the national map, viewBox 16000 x 9804
+   projection: local Albers, bounds nudged +0.080, -0.640, +0.000, -0.970; scale 53.8794 units/km; county-edge error median 9 m, 90% 20 m (46 of 56 edge values used)
+   rings 324 -> 295  (holes 4 -> 3; dropped: 29 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/massachusetts.js  (0.58 MB, 14 counties)
+
+== Michigan  (svg-michigan.js, FIPS 26): 83 paths, 83 matched to the national map, viewBox 16000 x 18490
+   projection: local Albers, bounds nudged +0.350, -0.300, +0.000, +2.900; scale 25.3065 units/km; county-edge error median 18 m, 90% 49 m (270 of 332 edge values used)
+   rings 338 -> 338  (holes 25 -> 25; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/michigan.js  (0.97 MB, 83 counties)
+
+== Minnesota  (svg-minnesota.js, FIPS 27): 87 paths, 87 matched to the national map, viewBox 16000 x 18327
+   projection: local Albers, bounds nudged +0.000, -0.090, +0.000, +0.200; scale 27.9475 units/km; county-edge error median 8 m, 90% 23 m (340 of 348 edge values used)
+   rings 215 -> 215  (holes 3 -> 3; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/minnesota.js  (0.80 MB, 87 counties)
+
+== Mississippi  (svg-mississippi.js, FIPS 28): 82 paths, 82 matched to the national map, viewBox 16000 x 25822
+   projection: local Albers, bounds nudged +0.000, -0.180, +0.000, +0.020; scale 48.1896 units/km; county-edge error median 5 m, 90% 12 m (317 of 328 edge values used)
+   rings 189 -> 177  (holes 0 -> 0; dropped: 12 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/mississippi.js  (0.72 MB, 82 counties)
+
+== Missouri  (svg-missouri.js, FIPS 29): 115 paths, 115 matched to the national map, viewBox 16000 x 14141
+   projection: local Albers, bounds nudged +0.000, +0.100, +0.000, -0.120; scale 27.5915 units/km; county-edge error median 9 m, 90% 20 m (459 of 460 edge values used)
+   rings 115 -> 115  (holes 0 -> 0; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/missouri.js  (0.68 MB, 115 counties)
+
+== Montana  (svg-montana.js, FIPS 30): 56 paths, 56 matched to the national map, viewBox 16000 x 9191
+   projection: local Albers, bounds nudged +0.000, +0.010, +0.000, -0.030; scale 17.3751 units/km; county-edge error median 12 m, 90% 26 m (223 of 224 edge values used)
+   rings 69 -> 69  (holes 6 -> 6; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/montana.js  (0.99 MB, 56 counties)
+
+== Nebraska  (svg-nebraska.js, FIPS 31): 93 paths, 93 matched to the national map, viewBox 16000 x 7388
+   projection: local Albers, bounds nudged +0.000, +0.460, +0.000, -0.500; scale 21.5926 units/km; county-edge error median 12 m, 90% 28 m (372 of 372 edge values used)
+   rings 94 -> 94  (holes 0 -> 0; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/nebraska.js  (0.44 MB, 93 counties)
+
+== Nevada  (svg-nevada.js, FIPS 32): 17 paths, 17 matched to the national map, viewBox 16000 x 23672
+   projection: local Albers, bounds nudged +0.000, +0.110, +0.000, +0.110; scale 30.4401 units/km; county-edge error median 8 m, 90% 22 m (67 of 68 edge values used)
+   rings 17 -> 17  (holes 0 -> 0; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/nevada.js  (0.15 MB, 17 counties)
+
+== New Hampshire  (svg-new-hampshire.js, FIPS 33): 10 paths, 10 matched to the national map, viewBox 16000 x 29191
+   projection: local Albers, bounds nudged +0.030, +0.150, +0.000, -0.110; scale 100.6827 units/km; county-edge error median 2 m, 90% 7 m (32 of 40 edge values used)
+   rings 13 -> 13  (holes 0 -> 0; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/new_hampshire.js  (0.15 MB, 10 counties)
+
+== New Jersey  (svg-new-jersey.js, FIPS 34): 21 paths, 21 matched to the national map, viewBox 16000 x 30476
+   projection: local Albers, bounds nudged +0.010, +0.460, +0.000, -0.010; scale 112.9963 units/km; county-edge error median 2 m, 90% 7 m (54 of 84 edge values used)
+   rings 545 -> 523  (holes 0 -> 0; dropped: 22 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/new_jersey.js  (1.00 MB, 21 counties)
+
+== New Mexico  (svg-new-mexico.js, FIPS 35): 33 paths, 33 matched to the national map, viewBox 16000 x 17765
+   projection: local Albers, bounds nudged +0.000, +0.100, +0.000, -0.110; scale 28.1795 units/km; county-edge error median 7 m, 90% 20 m (129 of 132 edge values used)
+   rings 39 -> 39  (holes 3 -> 3; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/new_mexico.js  (0.26 MB, 33 counties)
+
+== New York  (svg-new-york.js, FIPS 36): 62 paths, 62 matched to the national map, viewBox 16000 x 12209
+   projection: local Albers, bounds nudged +0.050, -1.290, +0.000, -0.260; scale 24.2668 units/km; county-edge error median 19 m, 90% 51 m (229 of 248 edge values used)
+   rings 643 -> 643  (holes 10 -> 10; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/new_york.js  (0.92 MB, 62 counties)
+
+== North Carolina  (svg-north-carolina.js, FIPS 37): 100 paths, 100 matched to the national map, viewBox 16000 x 6074
+   projection: local Albers, bounds nudged +0.060, -0.330, +0.000, +0.210; scale 19.8576 units/km; county-edge error median 13 m, 90% 30 m (378 of 400 edge values used)
+   rings 1215 -> 1215  (holes 49 -> 49; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/north_carolina.js  (1.82 MB, 100 counties)
+
+== North Dakota  (svg-north-dakota.js, FIPS 38): 53 paths, 53 matched to the national map, viewBox 16000 x 9558
+   projection: local Albers, bounds nudged +0.000, -0.240, +0.000, -0.010; scale 27.5769 units/km; county-edge error median 9 m, 90% 21 m (208 of 212 edge values used)
+   rings 55 -> 55  (holes 1 -> 1; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/north_dakota.js  (0.51 MB, 53 counties)
+SKIP svg-northern-mariana-islands.js    none of its 4 path ids are national-map counties (territory / outlying islands / unknown ids)
+
+== Ohio  (svg-ohio.js, FIPS 39): 88 paths, 88 matched to the national map, viewBox 16000 x 17357
+   projection: local Albers, bounds nudged +0.000, +0.110, +0.000, +0.240; scale 43.4949 units/km; county-edge error median 6 m, 90% 12 m (344 of 352 edge values used)
+   rings 138 -> 134  (holes 1 -> 1; dropped: 4 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/ohio.js  (0.43 MB, 88 counties)
+
+== Oklahoma  (svg-oklahoma.js, FIPS 40): 77 paths, 77 matched to the national map, viewBox 16000 x 7740
+   projection: local Albers, bounds nudged +0.000, +0.010, +0.000, -0.020; scale 20.6100 units/km; county-edge error median 11 m, 90% 22 m (303 of 308 edge values used)
+   rings 95 -> 95  (holes 4 -> 4; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/oklahoma.js  (0.52 MB, 77 counties)
+
+== Oregon  (svg-oregon.js, FIPS 41): 36 paths, 36 matched to the national map, viewBox 16000 x 11888
+   projection: local Albers, bounds nudged -0.100, -0.810, +0.000, -0.200; scale 24.6025 units/km; county-edge error median 16 m, 90% 46 m (132 of 144 edge values used)
+   rings 267 -> 267  (holes 3 -> 3; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/oregon.js  (0.73 MB, 36 counties)
+
+== Pennsylvania  (svg-pennsylvania.js, FIPS 42): 67 paths, 67 matched to the national map, viewBox 16000 x 9214
+   projection: local Albers, bounds nudged +0.000, +0.260, +0.000, +0.150; scale 32.2901 units/km; county-edge error median 9 m, 90% 17 m (262 of 268 edge values used)
+   rings 94 -> 94  (holes 3 -> 3; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/pennsylvania.js  (0.65 MB, 67 counties)
+SKIP svg-puerto-rico.js                 none of its 78 path ids are national-map counties (territory / outlying islands / unknown ids)
+
+== Rhode Island  (svg-rhode-island.js, FIPS 44): 5 paths, 5 matched to the national map, viewBox 16000 x 24023
+   projection: local Albers, bounds nudged +0.000, -0.210, +0.000, -0.600; scale 247.9291 units/km; county-edge error median 2 m, 90% 8 m (14 of 20 edge values used)
+   rings 78 -> 76  (holes 0 -> 0; dropped: 2 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/rhode_island.js  (0.22 MB, 5 counties)
+
+== South Carolina  (svg-south-carolina.js, FIPS 45): 46 paths, 46 matched to the national map, viewBox 16000 x 12788
+   projection: local Albers, bounds nudged +0.040, +0.060, +0.000, +0.430; scale 36.1590 units/km; county-edge error median 7 m, 90% 20 m (178 of 184 edge values used)
+   rings 269 -> 267  (holes 12 -> 11; dropped: 2 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/south_carolina.js  (0.88 MB, 46 counties)
+
+== South Dakota  (svg-south-dakota.js, FIPS 46): 66 paths, 66 matched to the national map, viewBox 16000 x 9887
+   projection: local Albers, bounds nudged +0.000, -0.100, +0.000, +0.220; scale 25.6936 units/km; county-edge error median 10 m, 90% 20 m (263 of 264 edge values used)
+   rings 71 -> 71  (holes 2 -> 2; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/south_dakota.js  (0.42 MB, 66 counties)
+
+== Tennessee  (svg-tennessee.js, FIPS 47): 95 paths, 95 matched to the national map, viewBox 16000 x 3883
+   projection: local Albers, bounds nudged +0.010, +0.160, +0.000, -0.010; scale 20.4407 units/km; county-edge error median 13 m, 90% 29 m (379 of 380 edge values used)
+   rings 124 -> 124  (holes 10 -> 10; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/tennessee.js  (0.85 MB, 95 counties)
+
+== Texas  (svg-texas.js, FIPS 48): 254 paths, 254 matched to the national map, viewBox 16000 x 15200
+   projection: local Albers, bounds nudged +0.000, -0.010, +0.000, +0.080; scale 12.8466 units/km; county-edge error median 19 m, 90% 40 m (1010 of 1016 edge values used)
+   rings 1220 -> 1203  (holes 30 -> 13; dropped: 17 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/texas.js  (2.53 MB, 254 counties)
+SKIP svg-united-states-minor-outlying-islands.js: cannot reshape array of size 9 into shape (2)
+SKIP svg-united-states-virgin-islands.js none of its 3 path ids are national-map counties (territory / outlying islands / unknown ids)
+SKIP svg-us-minor-outlying-islands.js   none of its 9 path ids are national-map counties (territory / outlying islands / unknown ids)
+
+== Alabama  (svg-usa.js, FIPS 48): 3144 paths, 3144 matched to the national map, viewBox 48000 x 30389
+   projection: local Albers, bounds nudged +3.750, +4.240, +4.000, +8.000; scale 10.2405 units/km; county-edge error median 1624 m, 90% 6480 m (11239 of 12576 edge values used)
+   REFUSED: median error 1624 m is above --max-err-m 120. This state needs a closer look (different projection?).
+
+== Utah  (svg-utah.js, FIPS 49): 29 paths, 29 matched to the national map, viewBox 16000 x 20005
+   projection: local Albers, bounds nudged +0.000, -0.100, +0.000, +0.100; scale 35.9011 units/km; county-edge error median 6 m, 90% 19 m (106 of 116 edge values used)
+   rings 33 -> 33  (holes 1 -> 1; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/utah.js  (0.83 MB, 29 counties)
+
+== Vermont  (svg-vermont.js, FIPS 50): 14 paths, 14 matched to the national map, viewBox 16000 x 25968
+   projection: local Albers, bounds nudged +0.000, +0.770, +0.000, +0.000; scale 102.0224 units/km; county-edge error median 2 m, 90% 6 m (36 of 56 edge values used)
+   rings 27 -> 27  (holes 1 -> 1; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/vermont.js  (0.19 MB, 14 counties)
+
+== Virginia  (svg-virginia.js, FIPS 51): 133 paths, 133 matched to the national map, viewBox 16000 x 6963
+   projection: local Albers, bounds nudged +0.010, -0.620, +0.000, -0.980; scale 21.4120 units/km; county-edge error median 17 m, 90% 44 m (464 of 532 edge values used)
+   rings 1177 -> 1177  (holes 484 -> 484; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/virginia.js  (2.82 MB, 133 counties)
+
+== Washington  (svg-washington.js, FIPS 53): 39 paths, 39 matched to the national map, viewBox 16000 x 10482
+   projection: local Albers, bounds nudged -0.090, -0.410, +0.000, +0.150; scale 26.8651 units/km; county-edge error median 12 m, 90% 33 m (147 of 156 edge values used)
+   rings 550 -> 550  (holes 0 -> 0; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/washington.js  (1.09 MB, 39 counties)
+
+== West Virginia  (svg-west-virginia.js, FIPS 54): 55 paths, 55 matched to the national map, viewBox 16000 x 14225
+   projection: local Albers, bounds nudged +0.000, -0.270, +0.000, -0.090; scale 37.3800 units/km; county-edge error median 6 m, 90% 16 m (215 of 220 edge values used)
+   rings 56 -> 56  (holes 0 -> 0; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/west_virginia.js  (0.74 MB, 55 counties)
+
+== Wisconsin  (svg-wisconsin.js, FIPS 55): 72 paths, 72 matched to the national map, viewBox 16000 x 17074
+   projection: local Albers, bounds nudged +0.550, +0.070, +0.000, +0.650; scale 33.4562 units/km; county-edge error median 8 m, 90% 19 m (278 of 288 edge values used)
+   rings 254 -> 254  (holes 0 -> 0; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/wisconsin.js  (0.62 MB, 72 counties)
+
+== Wyoming  (svg-wyoming.js, FIPS 56): 23 paths, 23 matched to the national map, viewBox 16000 x 12237
+   projection: local Albers, bounds nudged +0.000, -0.040, +0.000, +0.190; scale 27.1912 units/km; county-edge error median 6 m, 90% 20 m (91 of 92 edge values used)
+   rings 25 -> 25  (holes 1 -> 1; dropped: 0 tiny after rounding, 0 far Hawaiian islands)
+   wrote detail/wyoming.js  (0.21 MB, 23 counties)
+
+==== summary ====
+Delaware         ok       edge error median    9 m   rings    61 ->    57   0.14 MB
+Alabama          ok       edge error median    6 m   rings   162 ->   158   0.75 MB
+Alaska           ok       edge error median   61 m   rings  2897 ->  2858   2.62 MB
+Arizona          ok       edge error median    7 m   rings    29 ->    29   0.38 MB
+Arkansas         ok       edge error median    7 m   rings    90 ->    90   0.93 MB
+California       ok       edge error median   21 m   rings   517 ->   517   1.51 MB
+Colorado         ok       edge error median    9 m   rings    86 ->    86   0.62 MB
+Connecticut      ok       edge error median    3 m   rings   115 ->   109   0.23 MB
+District of Columbia ok       edge error median    0 m   rings     1 ->     1   0.01 MB
+Florida          ok       edge error median   18 m   rings  4258 ->  4251   3.98 MB
+Georgia          ok       edge error median    8 m   rings   305 ->   303   1.82 MB
+Hawaii           ok       edge error median   14 m   rings   113 ->   113   0.27 MB
+Idaho            ok       edge error median    8 m   rings    79 ->    79   0.82 MB
+Illinois         ok       edge error median    6 m   rings   102 ->   102   0.63 MB
+Indiana          ok       edge error median    4 m   rings    94 ->    94   0.52 MB
+Iowa             ok       edge error median    8 m   rings   100 ->   100   0.44 MB
+Kansas           ok       edge error median   10 m   rings   105 ->   105   0.49 MB
+Kentucky         ok       edge error median   12 m   rings   138 ->   138   1.39 MB
+Louisiana        ok       edge error median    9 m   rings  3936 ->  3934   2.80 MB
+Maine            ok       edge error median    8 m   rings  1438 ->  1399   1.61 MB
+Maryland         ok       edge error median    9 m   rings   894 ->   823   1.55 MB
+Massachusetts    ok       edge error median    9 m   rings   324 ->   295   0.58 MB
+Michigan         ok       edge error median   18 m   rings   338 ->   338   0.97 MB
+Minnesota        ok       edge error median    8 m   rings   215 ->   215   0.80 MB
+Mississippi      ok       edge error median    5 m   rings   189 ->   177   0.72 MB
+Missouri         ok       edge error median    9 m   rings   115 ->   115   0.68 MB
+Montana          ok       edge error median   12 m   rings    69 ->    69   0.99 MB
+Nebraska         ok       edge error median   12 m   rings    94 ->    94   0.44 MB
+Nevada           ok       edge error median    8 m   rings    17 ->    17   0.15 MB
+New Hampshire    ok       edge error median    2 m   rings    13 ->    13   0.15 MB
+New Jersey       ok       edge error median    2 m   rings   545 ->   523   1.00 MB
+New Mexico       ok       edge error median    7 m   rings    39 ->    39   0.26 MB
+New York         ok       edge error median   19 m   rings   643 ->   643   0.92 MB
+North Carolina   ok       edge error median   13 m   rings  1215 ->  1215   1.82 MB
+North Dakota     ok       edge error median    9 m   rings    55 ->    55   0.51 MB
+Ohio             ok       edge error median    6 m   rings   138 ->   134   0.43 MB
+Oklahoma         ok       edge error median   11 m   rings    95 ->    95   0.52 MB
+Oregon           ok       edge error median   16 m   rings   267 ->   267   0.73 MB
+Pennsylvania     ok       edge error median    9 m   rings    94 ->    94   0.65 MB
+Rhode Island     ok       edge error median    2 m   rings    78 ->    76   0.22 MB
+South Carolina   ok       edge error median    7 m   rings   269 ->   267   0.88 MB
+South Dakota     ok       edge error median   10 m   rings    71 ->    71   0.42 MB
+Tennessee        ok       edge error median   13 m   rings   124 ->   124   0.85 MB
+Texas            ok       edge error median   19 m   rings  1220 ->  1203   2.53 MB
+Alabama          REFUSED  edge error median 1624 m   rings     0 ->     0   0.00 MB
+Utah             ok       edge error median    6 m   rings    33 ->    33   0.83 MB
+Vermont          ok       edge error median    2 m   rings    27 ->    27   0.19 MB
+Virginia         ok       edge error median   17 m   rings  1177 ->  1177   2.82 MB
+Washington       ok       edge error median   12 m   rings   550 ->   550   1.09 MB
+West Virginia    ok       edge error median    6 m   rings    56 ->    56   0.74 MB
+Wisconsin        ok       edge error median    8 m   rings   254 ->   254   0.62 MB
+Wyoming          ok       edge error median    6 m   rings    25 ->    25   0.21 MB
+total detail size: 47.2 MB for 51 states
