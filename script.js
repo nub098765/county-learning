@@ -5199,10 +5199,7 @@ function startStopwatch(resume = false) {
     const elapsed = performance.now() - startTime;
     finalTime = elapsed;
     if (gameStopwatch) {
-      const minutes = Math.floor(elapsed / 60000);
-      const seconds = Math.floor((elapsed % 60000) / 1000);
-      const milliseconds = Math.floor(elapsed % 1000);
-      gameStopwatch.textContent = `${minutes}:${seconds.toString().padStart(2, "0")}.${milliseconds.toString().padStart(3, "0")}`;
+      gameStopwatch.textContent = formatTime(elapsed);
     }
     updateHandle = requestAnimationFrame(update);
   }
@@ -5212,10 +5209,7 @@ function stopStopwatch() {
   if (updateHandle) {
     finalTime = performance.now() - startTime;
     if (gameStopwatch) {
-      const minutes = Math.floor(finalTime / 60000);
-      const seconds = Math.floor((finalTime % 60000) / 1000);
-      const milliseconds = Math.floor(finalTime % 1000);
-      gameStopwatch.textContent = `${minutes}:${seconds.toString().padStart(2, "0")}.${milliseconds.toString().padStart(3, "0")}`;
+      gameStopwatch.textContent = formatTime(finalTime);
     }
     cancelAnimationFrame(updateHandle);
     updateHandle = null;
@@ -6476,10 +6470,12 @@ function bindCountyInteractivity(path) {
 }
 countyPaths.forEach(bindCountyInteractivity);
 function formatTime(ms) {
-  const minutes = Math.floor(ms / 60000);
+  const hours = Math.floor(ms / 3600000);
+  const minutes = Math.floor((ms % 3600000) / 60000);
   const seconds = Math.floor((ms % 60000) / 1000);
   const milliseconds = Math.floor(ms % 1000);
-  return `${minutes}:${seconds.toString().padStart(2, "0")}.${milliseconds.toString().padStart(3, "0")}`;
+  const ss = seconds.toString().padStart(2, "0"), mmm = milliseconds.toString().padStart(3, "0");
+  return hours > 0 ? `${hours}:${minutes.toString().padStart(2, "0")}:${ss}.${mmm}` : `${minutes}:${ss}.${mmm}`;
 }
 const CORRECT_LINES = [
   "Correct! That's {c}.", "Nailed it: {c}.", "Yep, that's {c}.", "{c}! Easy.", "{c}. Look at you go.",
